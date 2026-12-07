@@ -62,6 +62,16 @@ public sealed class Query : IDisposable
     }
 
     /// <summary>
+    /// Purges the cache for the query.
+    /// </summary>
+    public void PurgeCache()
+    {
+        _isArchetypeCacheDirty = true;
+        _cachedArchetypes.Clear();
+        _filter.PurgeCache();
+    }
+
+    /// <summary>
     /// Disposes the query, freeing resources.
     /// </summary>
     public void Dispose()

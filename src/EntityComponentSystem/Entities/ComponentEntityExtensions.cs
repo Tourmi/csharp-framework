@@ -118,14 +118,36 @@ public static class ComponentEntityExtensions
         /// Excludes entities which have this <paramref name="component"/> from queries by default.
         /// <see cref="Include{T}"/> may be used to still include the entity in queries.
         /// </summary>
+        /// <remarks>
+        /// Note that any queries created before calling this function will need their cache purged for them to start excluding the component.
+        /// </remarks>
         public ComponentEntity ExcludeFromQueries()
         {
             if (component.Actions is null)
             {
-                throw new InvalidOperationException("Cannot set OnExtend action for an invalid entity.");
+                throw new InvalidOperationException("Cannot add ExcludeFromQueries to an invalid entity.");
             }
 
             component.AsEntity().Add(FixedIds.Components.ExcludedFromQueries);
+
+            return component;
+        }
+
+        /// <summary>
+        /// If the <paramref name="component"/> has the <see cref="ExcludedFromQueries"/>, removes it, 
+        /// allowing entities with that <paramref name="component"/> to once again be included in queries.
+        /// </summary>
+        /// <remarks>
+        /// Note that any queries created before calling this function will need their cache purged for them to start including entities that have the component.
+        /// </remarks>
+        public ComponentEntity IncludeInQueries()
+        {
+            if (component.Actions is null)
+            {
+                throw new InvalidOperationException("Cannot remove ExcludeFromQueries from an invalid entity.");
+            }
+
+            component.AsEntity().Remove(FixedIds.Components.ExcludedFromQueries);
 
             return component;
         }

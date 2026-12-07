@@ -265,7 +265,7 @@ public sealed partial class World // World.Initialization
 
         void InitializeDefaultCachedQueries()
         {
-            var entityFilter = new EntityFilter(this, shouldFetchDefaultExcludedComponents: false);
+            var entityFilter = new EntityFilter(this, hasDefaultExcludedComponents: false);
             entityFilter.Requires(FixedIds.Components.ExcludedFromQueries);
             var query = new Query(this, entityFilter);
             _queryParamsToQuery[typeof(ParamGroup<ExcludedFromQueries>)] = query;

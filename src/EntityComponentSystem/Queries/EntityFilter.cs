@@ -12,19 +12,16 @@ public sealed class EntityFilter
 
     private readonly HashSet<Identifier> _requiredComponentIds = [];
     private readonly HashSet<Identifier> _excludedComponentIds = [];
+    private readonly HashSet<Identifier> _specifiedComponentIds = [];
     private readonly HashSet<Identifier> _defaultExcludedComponentIds = [];
+    private readonly bool _hasDefaultExcludedComponents;
 
-    internal EntityFilter(World world, bool shouldFetchDefaultExcludedComponents = true)
+    private bool _shouldFetchDefaultExcludedComponents;
+
+    internal EntityFilter(World world, bool hasDefaultExcludedComponents = true)
     {
         _world = world;
-
-        if (shouldFetchDefaultExcludedComponents)
-        {
-            _world.GetCachedQueryFor<With<ExcludedFromQueries>>().ForEach((Identifier id) =>
-            {
-                _ = _defaultExcludedComponentIds.Add(id);
-            });
-        }
+        _shouldFetchDefaultExcludedComponents = _hasDefaultExcludedComponents = hasDefaultExcludedComponents;
     }
 
     internal EntityFilter(World world, Identifier parameter1) : this(world)
@@ -44,7 +41,7 @@ public sealed class EntityFilter
     {
         var id = GetParametrizedComponentId(componentId);
         _ = _requiredComponentIds.Add(id);
-        _ = _defaultExcludedComponentIds.Remove(id);
+        _ = _specifiedComponentIds.Add(id);
     }
 
     /// <summary>
@@ -60,15 +57,7 @@ public sealed class EntityFilter
     public void Allows(Identifier componentId)
     {
         var id = GetParametrizedComponentId(componentId);
-
-        if (id == FixedIds.Relations.Wildcard)
-        {
-            _defaultExcludedComponentIds.Clear();
-        }
-        else
-        {
-            _ = _defaultExcludedComponentIds.Remove(id);
-        }
+        _ = _specifiedComponentIds.Add(id);
     }
 
     /// <summary>
@@ -83,8 +72,13 @@ public sealed class EntityFilter
     {
         var id = GetParametrizedComponentId(componentId);
         _ = _excludedComponentIds.Add(id);
-        _ = _defaultExcludedComponentIds.Remove(id);
+        _ = _specifiedComponentIds.Add(id);
     }
+
+    /// <summary>
+    /// Purges the filter's cache.
+    /// </summary>
+    public void PurgeCache() => _shouldFetchDefaultExcludedComponents = _hasDefaultExcludedComponents;
 
     /// <summary>
     /// Returns <see langword="true"/> if the given <paramref name="archetype"/> passes this filter.
@@ -92,6 +86,27 @@ public sealed class EntityFilter
     internal bool ArchetypeMatches(Archetype archetype)
     {
         _ = archetype.ThrowIfNull();
+
+        if (_shouldFetchDefaultExcludedComponents)
+        {
+            _shouldFetchDefaultExcludedComponents = false;
+            _defaultExcludedComponentIds.Clear();
+
+            var query = _world.GetCachedQueryFor<With<ExcludedFromQueries>>();
+
+            // Bad, since it should only be purged if entities having the
+            // ExcludedFromQueries component changed, but works for now
+            // TODO: Fix this
+            query.PurgeCache();
+
+            query.ForEach((Identifier id) =>
+            {
+                if (!_specifiedComponentIds.Contains(id))
+                {
+                    _ = _defaultExcludedComponentIds.Add(id);
+                }
+            });
+        }
 
         foreach (var componentId in archetype.Components)
         {
