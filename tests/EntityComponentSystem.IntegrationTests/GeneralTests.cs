@@ -1,12 +1,4 @@
-﻿using Tourmi.EntityComponentSystem.Attributes;
-using Tourmi.EntityComponentSystem.Components;
-using Tourmi.EntityComponentSystem.Components.Metacomponents;
-using Tourmi.EntityComponentSystem.Components.Relations;
-using Tourmi.EntityComponentSystem.Entities;
-using Tourmi.EntityComponentSystem.Ids;
-using Tourmi.EntityComponentSystem.Queries;
-using Tourmi.EntityComponentSystem.Queries.Parameters;
-using Tourmi.EntityComponentSystem.Relations;
+﻿using Tourmi.EntityComponentSystem.Components.Tags;
 
 namespace Tourmi.EntityComponentSystem;
 
@@ -16,8 +8,35 @@ internal class GeneralTests
     private record struct Position(int X, int Y);
     private record struct Speed(int X, int Y);
     private record struct SomeComponent(float SomeValue);
-    [ComponentRelationType(256)]
-    private record struct SomeCustomRelation();
+
+    [ComponentRelationType(RelationId)]
+    [TagComponent]
+    private record struct SomeCustomRelation()
+    {
+        internal const ushort RelationId = 256;
+    }
+
+    [ComponentRelationType(RelationId)]
+    private readonly record struct Requires(
+        Requires.DependencyMissingBehavior MissingBehavior = default,
+        Requires.DependencyRemovedBehavior RemovedBehavior = default)
+    {
+        internal const ushort RelationId = 257;
+
+        internal enum DependencyMissingBehavior
+        {
+            Add = 0,
+            Cancel = 1,
+            Panic = 2,
+        }
+
+        internal enum DependencyRemovedBehavior
+        {
+            RemoveThis = 0,
+            Cancel = 1,
+            Panic = 2,
+        }
+    }
 
     [Test]
     public void CreateKillAndIdRecycling()
@@ -116,13 +135,15 @@ internal class GeneralTests
         var dependency2 = ecs.CreateEntity();
         var dependent = ecs.CreateEntity();
 
-        dependent.Add(dependency1);
-        dependent.Add(dependency2);
-        dependent.Requires(dependency1, Requires.DependencyMissingBehavior.Add, Requires.DependencyRemovedBehavior.RemoveThis);
-        dependent.Requires(dependency2, Requires.DependencyMissingBehavior.Panic, Requires.DependencyRemovedBehavior.Panic);
+        dependent.Set(
+            new RelationComponentIdentifier(dependency1.Id.ShortId, Requires.RelationId),
+            new Requires(Requires.DependencyMissingBehavior.Add, Requires.DependencyRemovedBehavior.RemoveThis));
+        dependent.Set(
+            new RelationComponentIdentifier(dependency2.Id.ShortId, Requires.RelationId),
+            new Requires(Requires.DependencyMissingBehavior.Panic, Requires.DependencyRemovedBehavior.Panic));
 
-        var relationValue1 = dependent.Get<Requires>(new RelationComponentIdentifier(dependency1.Id.ShortId, BuiltInRelationType.Requires));
-        var relationValue2 = dependent.Get<Requires>(new RelationComponentIdentifier(dependency2.Id.ShortId, BuiltInRelationType.Requires));
+        var relationValue1 = dependent.Get<Requires>(new RelationComponentIdentifier(dependency1.Id.ShortId, Requires.RelationId));
+        var relationValue2 = dependent.Get<Requires>(new RelationComponentIdentifier(dependency2.Id.ShortId, Requires.RelationId));
 
         Assert.Multiple(() =>
         {
@@ -269,7 +290,7 @@ internal class GeneralTests
     {
         var ecs = World.Create();
 
-        using var query = Query.FromDynamicParam<Entity>(ecs);
+        using var query = Query.FromQueryParam<ParamGroup<Entity, Allow<Prefab>>>(ecs);
 
         var entity = ecs.CreateEntity();
         var component = ecs.CreateTag();
@@ -647,7 +668,7 @@ internal class GeneralTests
         var target = ecs.CreateEntity();
         var relationDefinition = ecs.GetEntityForType<SomeCustomRelation>();
         relationDefinition.AddRelation<OnTargetKill, Panic>();
-        child.AddRelation(256, target);
+        child.AddRelation(SomeCustomRelation.RelationId, target);
 
         var targetId = target.Id;
 
@@ -728,7 +749,7 @@ internal class GeneralTests
         var hasOnModifiedHandlerRun = false;
         var hasOnRemoveHandlerRun = false;
 
-        var relationDefinition = new ComponentEntity(ecs.GetEntityForType<SomeCustomRelation>());
+        var relationDefinition = new ComponentEntity(ecs.GetEntityForType<Requires>());
         _ = relationDefinition.OnAdd((world, eventId, entityId, componentId) =>
         {
             hasOnAddHandlerRun = true;
@@ -742,15 +763,15 @@ internal class GeneralTests
 
         var entity = ecs.CreateEntity();
         var targetEntity = ecs.CreateEntity();
-        var relationId = new RelationComponentIdentifier(targetEntity.Id.ShortId, 256);
+        var relationId = new RelationComponentIdentifier(targetEntity.Id.ShortId, Requires.RelationId);
 
-        entity.AddRelation(256, targetEntity);
+        entity.AddRelation(257, targetEntity);
         Assert.That(hasOnAddHandlerRun, Is.True);
         Assert.That(hasOnModifiedHandlerRun, Is.False);
         Assert.That(hasOnRemoveHandlerRun, Is.False);
 
         hasOnAddHandlerRun = false;
-        entity.Set(relationId, new SomeCustomRelation());
+        entity.Set(relationId, new Requires());
         Assert.That(hasOnAddHandlerRun, Is.False);
         Assert.That(hasOnModifiedHandlerRun, Is.True);
         Assert.That(hasOnRemoveHandlerRun, Is.False);
@@ -762,7 +783,7 @@ internal class GeneralTests
         Assert.That(hasOnRemoveHandlerRun, Is.False);
 
         hasOnModifiedHandlerRun = false;
-        entity.RemoveRelation(256, targetEntity);
+        entity.RemoveRelation(257, targetEntity);
         Assert.That(hasOnAddHandlerRun, Is.False);
         Assert.That(hasOnModifiedHandlerRun, Is.False);
         Assert.That(hasOnRemoveHandlerRun, Is.True);
@@ -780,5 +801,83 @@ internal class GeneralTests
 
         singletonEntity.Remove<Singleton>();
         Assert.That(singletonEntity.Has(singletonEntity), Is.False);
+    }
+
+    [Test]
+    public void Symmetric()
+    {
+        var ecs = World.Create();
+
+        var component = ecs.CreateEntity();
+        component.Add<RelationDefinition>();
+        var isDating = component.Get<RelationDefinition>().RelationType;
+        component.Add<Symmetric>();
+
+        var entity1 = ecs.CreateEntity();
+        var entity2 = ecs.CreateEntity();
+
+        entity1.AddRelation(isDating, entity2);
+
+        Assert.That(entity1.HasRelation(isDating, entity2));
+        Assert.That(entity2.HasRelation(isDating, entity1));
+
+        entity2.RemoveRelation(isDating, entity1);
+
+        Assert.That(entity1.HasRelation(isDating, entity2), Is.False);
+        Assert.That(entity2.HasRelation(isDating, entity1), Is.False);
+    }
+
+    [Test]
+    public void Reflective()
+    {
+        var ecs = World.Create();
+
+        var component = ecs.CreateEntity();
+        component.Add<RelationDefinition>();
+        var relationType = component.Get<RelationDefinition>().RelationType;
+        component.Add<Reflective>();
+
+        var entity = ecs.CreateEntity();
+
+        Assert.That(entity.HasRelation(relationType, entity));
+    }
+
+    [Test]
+    public void Transitive()
+    {
+        var ecs = World.Create();
+
+        var component = ecs.CreateEntity();
+        component.Add<RelationDefinition>();
+        var isA = component.Get<RelationDefinition>().RelationType;
+        component.Add<Transitive>();
+
+        var vehicule = ecs.CreateEntity();
+        var motorVehicule = ecs.CreateEntity();
+        motorVehicule.AddRelation(isA, vehicule);
+        var landVehicule = ecs.CreateEntity();
+        landVehicule.AddRelation(isA, vehicule);
+        var car = ecs.CreateEntity();
+        car.AddRelation(isA, motorVehicule);
+        car.AddRelation(isA, landVehicule);
+        var superCar = ecs.CreateEntity();
+        superCar.AddRelation(isA, car);
+        var electricCar = ecs.CreateEntity();
+        electricCar.AddRelation(isA, car);
+        var boat = ecs.CreateEntity();
+        boat.AddRelation(isA, motorVehicule);
+
+        HashSet<Identifier> expectedLandVehicules = [superCar, electricCar, car];
+
+        var landVehiculeQuery = ecs.GetCachedQueryFor<ParamGroup<Parameter1>>(new RelationComponentIdentifier(landVehicule.Id.ShortId, isA));
+        HashSet<Identifier> actualLandVehicules = [];
+
+        landVehiculeQuery.ForEach((Identifier id) =>
+        {
+            actualLandVehicules.Add(id);
+        });
+
+        Assert.That(actualLandVehicules, Is.EqualTo(expectedLandVehicules));
+        Assert.That(boat.HasRelation(isA, vehicule));
     }
 }

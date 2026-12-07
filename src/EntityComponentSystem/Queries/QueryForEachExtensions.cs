@@ -37,14 +37,12 @@ public static class QueryForEachExtensions
 
             foreach (var archetype in query.GetArchetypes())
             {
-                var archetypeCache = callbacks.GetArchetypeCache(query.World, archetype, globalCache);
-
                 if (archetype.EntityCount == 0)
                 {
-                    callbacks.FreeArchetypeCache(archetypeCache, globalCache, query.World, archetype);
                     continue;
                 }
 
+                var archetypeCache = callbacks.GetArchetypeCache(query.World, archetype, globalCache);
                 result = callbacks.CreateFrom(new(query.World, archetype, 0, globalCache, archetypeCache));
                 callbacks.FreeArchetypeCache(archetypeCache, globalCache, query.World, archetype);
                 break;

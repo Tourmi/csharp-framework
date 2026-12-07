@@ -17,24 +17,18 @@ public enum BuiltInRelationType : byte
     ChildOf = 1,
 
     /// <summary>
-    /// Defines that X is a Y. When adding X to an entity, Y will also be added to the entity.
+    /// Defines that X is a Y. Upon adding the relationship, will copy most components from Y into X, unless they are defined as OnExtend: Ignore or Inherit.
+    /// X will inherit any components that are (OnExtend, Inherit)
     /// <para />ie: Apple is a Fruit, Car is a Vehicle.
     /// </summary>
     IsA = 2,
 
     /// <summary>
-    /// Defines that X is an instance of Y. If a component does not exist in the entity, Y will be queried for the component.
+    /// Defines that X is an instance of Y.
     /// Usually used for instances of <see cref="Prefab"/>.
     /// <para />ie: PlayerCar entity is an instance of CarPrefab
     /// </summary>
     InstanceOf = 3,
-
-    /// <summary>
-    /// Defines that X requires the component Y. 
-    /// Has configurable behavior (<see cref="Components.Relations.Requires"/>) if Y is missing or removed from the entity.
-    /// <para />ie: Speed component requires Position component.
-    /// </summary>
-    Requires = 4,
 
     /// <summary>
     /// Defines that X depends on entity Y.
@@ -76,6 +70,13 @@ public enum BuiltInRelationType : byte
     /// the second part of the relation determines what action to take on the entity containing the component.
     /// </summary>
     OnTargetKill = 11,
+
+    /// <summary>
+    /// Used as a relation meta-component. Determines the action to take for a component
+    /// when an entity starts inheriting from another entity that contains it.
+    /// Should have an action between copy, inherit, or ignore.
+    /// </summary>
+    OnExtend = 12,
 
     /// <summary>
     /// Special Id which when used as the target of a Relation Id, will match any target.

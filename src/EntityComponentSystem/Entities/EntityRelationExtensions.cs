@@ -48,6 +48,11 @@ public static class EntityRelationExtensions
         public bool HasRelation(BuiltInRelationType relationType, Identifier targetEntity) => entity.Actions?.Has(entity, new RelationComponentIdentifier(targetEntity.ShortId, relationType)) ?? false;
 
         /// <summary>
+        /// Returns <see langword="true"/> if the <paramref name="entity"/> has a relation of type <paramref name="relationType"/> with the <paramref name="targetEntity"/>.
+        /// </summary>
+        public bool HasRelation(ushort relationType, Identifier targetEntity) => entity.Actions?.Has(entity, new RelationComponentIdentifier(targetEntity.ShortId, relationType)) ?? false;
+
+        /// <summary>
         /// Returns the Id of the target of the relation of type <typeparamref name="TRelation"/> for the <paramref name="entity"/>, if it has such a relation.
         /// Otherwise returns an invalid Id.
         /// </summary>
@@ -104,29 +109,6 @@ public static class EntityRelationExtensions
         /// The entity is an instance of the given <paramref name="baseEntity"/>
         /// </summary>
         public void InstanceOf(Identifier baseEntity) => entity.AddRelation(BuiltInRelationType.InstanceOf, baseEntity);
-
-        /// <summary>
-        /// The entity requires <typeparamref name="TTarget"/>
-        /// </summary>
-        public void Requires<TTarget>(
-            Requires.DependencyMissingBehavior MissingBehavior = default,
-            Requires.DependencyRemovedBehavior RemovedBehavior = default)
-            => entity.Actions?.Set(
-                entity,
-                new RelationComponentIdentifier(entity.Actions.GetEntityForType<TTarget>().Id.ShortId, BuiltInRelationType.Requires),
-                new Requires(MissingBehavior, RemovedBehavior));
-
-        /// <summary>
-        /// The entity requires the <paramref name="target"/>
-        /// </summary>
-        public void Requires(
-            Identifier target,
-            Requires.DependencyMissingBehavior MissingBehavior = default,
-            Requires.DependencyRemovedBehavior RemovedBehavior = default)
-            => entity.Actions?.Set(
-                entity,
-                new RelationComponentIdentifier(target.ShortId, BuiltInRelationType.Requires),
-                new Requires(MissingBehavior, RemovedBehavior));
 
         /// <summary>
         /// The entity is subscribed to <typeparamref name="TTarget"/>

@@ -1,4 +1,4 @@
-﻿namespace Tourmi.EntityComponentSystem.Components.Metacomponents;
+﻿namespace Tourmi.EntityComponentSystem.Components.Meta;
 
 /// <summary>
 /// When part of a Relation{Event, this} metacomponent, defines that the entity will simply remove the component.

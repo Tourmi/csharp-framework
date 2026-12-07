@@ -30,8 +30,11 @@ public readonly ref struct RefReadonly<T>(ref readonly T reference) : IQueryPara
     {
         var componentId = QueryParam.UnsafeCastCache<StrongBox<Identifier>>(globalCache).Value;
 
-        return new(archetype.GetComponentCollection<T>(componentId));
+        return new(QueryParam.GetComponentCollection<T>(world, archetype, componentId));
     }
+
+    static void IQueryParam<RefReadonly<T>>.FreeArchetypeCache(QueryParamArchetypeCache existingCache, QueryParamGlobalCache globalCache, World world, Archetype archetype)
+        => QueryParam.FreeComponentCollection<T>(existingCache);
 
     static RefReadonly<T> IQueryParam<RefReadonly<T>>.CreateFrom(QueryParamEntityInfo entry)
     {

@@ -54,4 +54,80 @@ internal static class QueryParam
         var pool = ThreadStaticProvider<Pool<T>>.Value;
         pool.Push(cache);
     }
+
+    internal static bool HasComponent(World world, Archetype archetype, Identifier componentId)
+    {
+        if (archetype.HasComponent(componentId))
+        {
+            return true;
+        }
+
+        return GetSuperEntityArchetypeEntryForComponent(world, archetype, componentId) is not null;
+    }
+
+    internal static IComponentCollection<T> GetComponentCollection<T>(World world, Archetype archetype, Identifier componentId)
+    {
+        if (archetype.HasComponent(componentId))
+        {
+            return archetype.GetComponentCollection<T>(componentId);
+        }
+
+        var superEntityEntry = GetSuperEntityArchetypeEntryForComponent(world, archetype, componentId);
+        var singleValueCollection = GetCache<SingleValueComponentCollection<T>>();
+        singleValueCollection[0] = superEntityEntry is null ? default : superEntityEntry.Value.GetValue<T>(componentId) ?? default;
+        return singleValueCollection;
+    }
+
+    internal static void FreeComponentCollection<T>(QueryParamArchetypeCache cacheEntry)
+    {
+        if (cacheEntry.Value is not SingleValueComponentCollection<T> singleValueCollection)
+        {
+            return;
+        }
+
+        singleValueCollection[0] = default;
+        FreeCache(singleValueCollection);
+    }
+
+    private static ArchetypeEntityEntry? GetSuperEntityArchetypeEntryForComponent(World world, Archetype archetype, Identifier componentId)
+    {
+        if (!world.Has(componentId, FixedIds.Events.OnExtendInherit))
+        {
+            return default;
+        }
+
+        foreach (var component in archetype.Components)
+        {
+            if (!component.IsRelationId)
+            {
+                continue;
+            }
+
+            var relationId = component.ToRelationId();
+            if (relationId.BuiltInRelationTypeOrNull is not BuiltInRelationType.IsA)
+            {
+                continue;
+            }
+
+            var targetId = world.GetRelationTarget(relationId);
+            var superArchetypeEntry = world.Archetypes.GetArchetypeEntry(targetId);
+            if (superArchetypeEntry is null)
+            {
+                continue;
+            }
+
+            if (superArchetypeEntry.Value.Archetype.HasComponent(componentId))
+            {
+                return superArchetypeEntry;
+            }
+
+            var superResult = GetSuperEntityArchetypeEntryForComponent(world, superArchetypeEntry.Value.Archetype, componentId);
+            if (superResult is not null)
+            {
+                return superResult;
+            }
+        }
+
+        return default;
+    }
 }
