@@ -119,9 +119,6 @@ public static class FixedIds
         /// <inheritdoc cref="BuiltInRelationType.InstanceOf"/>
         public static readonly Identifier InstanceOf = RegionStart + (byte)BuiltInRelationType.InstanceOf;
 
-        /// <inheritdoc cref="BuiltInRelationType.Requires"/>
-        public static readonly Identifier Requires = RegionStart + (byte)BuiltInRelationType.Requires;
-
         /// <inheritdoc cref="BuiltInRelationType.DependsOn"/>
         public static readonly Identifier DependsOn = RegionStart + (byte)BuiltInRelationType.DependsOn;
 
@@ -179,12 +176,12 @@ public static class FixedIds
         public const uint RegionEnd = RegionStart + RegionSize;
 
         /// <summary>
-        /// <see cref="EntityComponentSystem.Components.Metacomponents.Component"/>
+        /// <see cref="EntityComponentSystem.Components.Meta.Component"/>
         /// </summary>
         public static readonly Identifier Component = RegionStart + 0x00;
 
         /// <summary>
-        /// <see cref="EntityComponentSystem.Components.Metacomponents.DataComponent"/>
+        /// <see cref="EntityComponentSystem.Components.Meta.DataComponent"/>
         /// </summary>
         public static readonly Identifier DataComponent = RegionStart + 0x01;
 
@@ -194,12 +191,12 @@ public static class FixedIds
         public static readonly Identifier Name = RegionStart + 0x02;
 
         /// <summary>
-        /// <see cref="EntityComponentSystem.Components.Metacomponents.RelationDefinition"/>
+        /// <see cref="EntityComponentSystem.Components.Meta.RelationDefinition"/>
         /// </summary>
         public static readonly Identifier RelationDefinition = RegionStart + 0x03;
 
         /// <summary>
-        /// <see cref="EntityComponentSystem.Components.Metacomponents.Singleton"/>
+        /// <see cref="EntityComponentSystem.Components.Meta.Singleton"/>
         /// </summary>
         public static readonly Identifier Singleton = RegionStart + 0x04;
 
@@ -219,7 +216,7 @@ public static class FixedIds
         public static readonly Identifier SystemComponent = RegionStart + 0x07;
 
         /// <summary>
-        /// <see cref="EntityComponentSystem.Components.Metacomponents.Unique"/>
+        /// <see cref="EntityComponentSystem.Components.Meta.Unique"/>
         /// </summary>
         public static readonly Identifier Unique = RegionStart + 0x08;
 
@@ -229,19 +226,29 @@ public static class FixedIds
         public static readonly Identifier EventActionSystem = RegionStart + 0x09;
 
         /// <summary>
-        /// <see cref="EntityComponentSystem.Components.Metacomponents.Symmetric"/>
+        /// <see cref="EntityComponentSystem.Components.Meta.Symmetric"/>
         /// </summary>
-        public static readonly Identifier Symmetric = RegionStart + 0x10;
+        public static readonly Identifier Symmetric = RegionStart + 0x0A;
 
         /// <summary>
-        /// <see cref="EntityComponentSystem.Components.Metacomponents.Transitive"/>
+        /// <see cref="EntityComponentSystem.Components.Meta.Transitive"/>
         /// </summary>
-        public static readonly Identifier Transitive = RegionStart + 0x11;
+        public static readonly Identifier Transitive = RegionStart + 0x0B;
 
         /// <summary>
-        /// <see cref="EntityComponentSystem.Components.Metacomponents.Reflective"/>
+        /// <see cref="EntityComponentSystem.Components.Meta.Reflective"/>
         /// </summary>
-        public static readonly Identifier Reflective = RegionStart + 0x12;
+        public static readonly Identifier Reflective = RegionStart + 0x0C;
+
+        /// <summary>
+        /// <see cref="EntityComponentSystem.Components.Meta.ExcludedFromQueries"/>
+        /// </summary>
+        public static readonly Identifier ExcludedFromQueries = RegionStart + 0x0D;
+
+        /// <summary>
+        /// <see cref="EntityComponentSystem.Components.Tags.Disabled"/>
+        /// </summary>
+        public static readonly Identifier Disabled = RegionStart + 0x0E;
     }
 
     /// <summary>
@@ -361,17 +368,17 @@ public static class FixedIds
         public static readonly Identifier Panic = RegionStart + 0x02;
 
         /// <summary>
-        /// <see cref="EntityComponentSystem.Components.Metacomponents.Copy"/>
+        /// <see cref="EntityComponentSystem.Components.Meta.Copy"/>
         /// </summary>
         public static readonly Identifier Copy = RegionStart + 0x03;
 
         /// <summary>
-        /// <see cref="EntityComponentSystem.Components.Metacomponents.Inherit"/>
+        /// <see cref="EntityComponentSystem.Components.Meta.Inherit"/>
         /// </summary>
         public static readonly Identifier Inherit = RegionStart + 0x04;
 
         /// <summary>
-        /// <see cref="EntityComponentSystem.Components.Metacomponents.Ignore"/>
+        /// <see cref="EntityComponentSystem.Components.Meta.Ignore"/>
         /// </summary>
         public static readonly Identifier Ignore = RegionStart + 0x05;
     }

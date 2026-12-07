@@ -74,4 +74,6 @@ public readonly ref struct OptionalRef<T>() : IQueryParam<OptionalRef<T>>
         var collection = QueryParam.UnsafeCastCache<IComponentCollection<T>>(entry.ArchetypeCache);
         return new(ref collection[entry.EntityIndex]!);
     }
+
+    static void IQueryParam<OptionalRef<T>>.UpdateFilter(EntityFilter filter) => filter.Allows<T>();
 }

@@ -1,4 +1,4 @@
-﻿namespace Tourmi.EntityComponentSystem.Components.Metacomponents;
+﻿namespace Tourmi.EntityComponentSystem.Components.Meta;
 
 /// <summary>
 /// Meta-component that marks an entity as a component which stores data.

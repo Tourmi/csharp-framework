@@ -1,3 +1,5 @@
+using Tourmi.EntityComponentSystem.Queries.Parameters;
+
 namespace Tourmi.EntityComponentSystem.Queries;
 
 /// <summary>
@@ -10,10 +12,19 @@ public sealed class EntityFilter
 
     private readonly HashSet<Identifier> _requiredComponentIds = [];
     private readonly HashSet<Identifier> _excludedComponentIds = [];
+    private readonly HashSet<Identifier> _defaultExcludedComponentIds = [];
 
-    internal EntityFilter(World world)
+    internal EntityFilter(World world, bool shouldFetchDefaultExcludedComponents = true)
     {
         _world = world;
+
+        if (shouldFetchDefaultExcludedComponents)
+        {
+            _world.GetCachedQueryFor<With<ExcludedFromQueries>>().ForEach((Identifier id) =>
+            {
+                _ = _defaultExcludedComponentIds.Add(id);
+            });
+        }
     }
 
     internal EntityFilter(World world, Identifier parameter1) : this(world)
@@ -24,22 +35,56 @@ public sealed class EntityFilter
     /// <summary>
     /// Specifies that a component of type <typeparamref name="T"/> is required.
     /// </summary>
-    public void Requires<T>() => _requiredComponentIds.Add(GetParametrizedComponentId<T>());
+    public void Requires<T>() => Requires(_world.GetEntityForType<T>());
 
     /// <summary>
     /// Specifies that a component with the given <paramref name="componentId"/> is required.
     /// </summary>
-    public void Requires(Identifier componentId) => _requiredComponentIds.Add(GetParametrizedComponentId(componentId));
+    public void Requires(Identifier componentId)
+    {
+        var id = GetParametrizedComponentId(componentId);
+        _ = _requiredComponentIds.Add(id);
+        _ = _defaultExcludedComponentIds.Remove(id);
+    }
+
+    /// <summary>
+    /// Allows components of type <typeparamref name="T"/> to be included in the query.
+    /// Only useful for components marked with <see cref="ExcludedFromQueries"/>, such as <see cref="Prefab"/> or <see cref="Disabled"/>.
+    /// </summary>
+    public void Allows<T>() => Allows(_world.GetEntityForType<T>());
+
+    /// <summary>
+    /// Allows components with the id <paramref name="componentId"/> to be included in the query.
+    /// Only useful for components marked with <see cref="ExcludedFromQueries"/>, such as <see cref="Prefab"/> or <see cref="Disabled"/>.
+    /// </summary>
+    public void Allows(Identifier componentId)
+    {
+        var id = GetParametrizedComponentId(componentId);
+
+        if (id == FixedIds.Relations.Wildcard)
+        {
+            _defaultExcludedComponentIds.Clear();
+        }
+        else
+        {
+            _ = _defaultExcludedComponentIds.Remove(id);
+        }
+    }
 
     /// <summary>
     /// Specifies that entities with the component <typeparamref name="T"/> should be excluded.
     /// </summary>
-    public void Excludes<T>() => _excludedComponentIds.Add(GetParametrizedComponentId<T>());
+    public void Excludes<T>() => Excludes(_world.GetEntityForType<T>());
 
     /// <summary>
     /// Specifies that entities with the component represented by the given <paramref name="componentId"/> should be excluded.
     /// </summary>
-    public void Excludes(Identifier componentId) => _excludedComponentIds.Add(GetParametrizedComponentId(componentId));
+    public void Excludes(Identifier componentId)
+    {
+        var id = GetParametrizedComponentId(componentId);
+        _ = _excludedComponentIds.Add(id);
+        _ = _defaultExcludedComponentIds.Remove(id);
+    }
 
     /// <summary>
     /// Returns <see langword="true"/> if the given <paramref name="archetype"/> passes this filter.
@@ -51,6 +96,14 @@ public sealed class EntityFilter
         foreach (var componentId in archetype.Components)
         {
             foreach (var excludedComponent in _excludedComponentIds)
+            {
+                if (RelationsMatch(componentId, excludedComponent))
+                {
+                    return false;
+                }
+            }
+
+            foreach (var excludedComponent in _defaultExcludedComponentIds)
             {
                 if (RelationsMatch(componentId, excludedComponent))
                 {
@@ -80,8 +133,6 @@ public sealed class EntityFilter
 
         return true;
     }
-
-    private Identifier GetParametrizedComponentId<T>() => GetParametrizedComponentId(_world.GetEntityForType<T>());
 
     private Identifier GetParametrizedComponentId(Identifier id)
     {

@@ -1,4 +1,4 @@
-﻿namespace Tourmi.EntityComponentSystem.Components.Metacomponents;
+﻿namespace Tourmi.EntityComponentSystem.Components.Meta;
 
 /// <summary>
 /// Marks a relation as transitive.

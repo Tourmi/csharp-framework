@@ -7,7 +7,7 @@ namespace Tourmi.EntityComponentSystem;
 /// Entity Component System, stores, updates, and allows for creating or querying entities.
 /// </summary>
 [Singleton]
-public sealed class World : IEntityActions
+public sealed partial class World : IEntityActions
 {
     private readonly Dictionary<Type, Identifier> _typesToEntityIds = new()
     {
@@ -22,15 +22,16 @@ public sealed class World : IEntityActions
         [typeof(Schedule)] = FixedIds.Components.Schedule,
         [typeof(SystemComponent)] = FixedIds.Components.SystemComponent,
         [typeof(Unique)] = FixedIds.Components.Unique,
+        [typeof(EventActionSystem)] = FixedIds.Components.EventActionSystem,
         [typeof(Symmetric)] = FixedIds.Components.Symmetric,
         [typeof(Transitive)] = FixedIds.Components.Transitive,
         [typeof(Reflective)] = FixedIds.Components.Reflective,
-        [typeof(EventActionSystem)] = FixedIds.Components.EventActionSystem,
+        [typeof(ExcludedFromQueries)] = FixedIds.Components.ExcludedFromQueries,
+        [typeof(Disabled)] = FixedIds.Components.Disabled,
 
         [typeof(ChildOf)] = FixedIds.Relations.ChildOf,
         [typeof(IsA)] = FixedIds.Relations.IsA,
         [typeof(InstanceOf)] = FixedIds.Relations.InstanceOf,
-        [typeof(Requires)] = FixedIds.Relations.Requires,
         [typeof(DependsOn)] = FixedIds.Relations.DependsOn,
         [typeof(SubscribedTo)] = FixedIds.Relations.SubscribedTo,
         [typeof(Wildcard)] = FixedIds.Relations.Wildcard,
@@ -93,230 +94,6 @@ public sealed class World : IEntityActions
     World IEntityActions.World => this;
 
     /// <summary>
-    /// Creates and initializes a new ECS world
-    /// </summary>
-    private World(WorldConfiguration configuration)
-    {
-        _entityActionsPool = new(() => new EntityActions(this));
-        Ids.Reserve(FixedIds.CoreRegion);
-
-        foreach (var region in configuration.ReservedIdentifierRegions.EmptyIfNull())
-        {
-            Ids.Reserve(region);
-        }
-
-        // Initialize _relationDefinitionIds collection before doing anything else.
-        for (ushort i = 0; i < FixedIds.Relations.RegionSize; i++)
-        {
-            if (!Enum.IsDefined((BuiltInRelationType)i))
-            {
-                continue;
-            }
-
-            var relation = CreateEntityFixedId(FixedIds.Relations.RegionStart + i);
-            _relationDefinitionIds[i] = relation;
-        }
-
-        InitializeBaseComponents();
-        InitializeRelations();
-        InitializeAdditionalComponents();
-        InitializeSystems();
-
-        return;
-
-        void InitializeBaseComponents()
-        {
-            var component = CreateEntityFixedId(FixedIds.Components.Component);
-            Archetypes.AddComponent(component, component, null);
-
-            var data = CreateEntityFixedId(FixedIds.Components.DataComponent);
-            Archetypes.AddComponent(data, component, null);
-            Archetypes.AddComponent(data, data, typeof(DataComponent));
-            Archetypes.SetComponent(data, data, new DataComponent(typeof(DataComponent)));
-
-            var name = CreateEntityFixedId(FixedIds.Components.Name);
-            Archetypes.AddComponent(name, component, null);
-            Set<DataComponent>(name, data, new(typeof(Name)));
-            Set<Name>(name, name, new(nameof(Name)));
-
-            Set<Name>(component, name, new(nameof(Component)));
-            Set<Name>(data, name, new(nameof(DataComponent)));
-        }
-
-        void InitializeRelations()
-        {
-            var relationDefinition = CreateEntityFixedId(FixedIds.Components.RelationDefinition);
-            Add(relationDefinition, FixedIds.Components.Component);
-            Set<Name>(relationDefinition, FixedIds.Components.Name, new(nameof(RelationDefinition)));
-            Set<DataComponent>(relationDefinition, FixedIds.Components.DataComponent, new(typeof(RelationDefinition)));
-
-            for (ushort i = 0; i < FixedIds.Relations.RegionSize; i++)
-            {
-                if (!Enum.IsDefined((BuiltInRelationType)(i)))
-                {
-                    continue;
-                }
-
-                var relation = _relationDefinitionIds[i];
-                Add(relation, FixedIds.Components.Component);
-                Set<Name>(relation, FixedIds.Components.Name, new(Enum.GetName((BuiltInRelationType)i) ?? $"Relation #{i}"));
-                Set<RelationDefinition>(relation, FixedIds.Components.RelationDefinition, new(i));
-            }
-
-            // For now, configure relations manually.
-            this.Set<DataComponent>(FixedIds.Relations.Requires, new(typeof(Requires)));
-
-            this.Add<Unique>(FixedIds.Relations.InstanceOf);
-            this.Add<Unique>(FixedIds.Relations.ChildOf);
-
-            this.Add<Transitive>(FixedIds.Relations.IsA);
-
-            this.Add<Reflective>(FixedIds.Relations.IsA);
-
-            this.Add<Relation<OnExtend, Ignore>>(FixedIds.Relations.IsA);
-        }
-
-        void InitializeAdditionalComponents()
-        {
-            var singleton = CreateEntityFixedId(FixedIds.Components.Singleton);
-            this.Add<Component>(singleton);
-            this.Set<Name>(singleton, new(nameof(Singleton)));
-
-            var world = CreateEntityFixedId(FixedIds.Entities.World);
-            this.Add<Singleton>(world);
-            this.Add(world, world);
-            this.Set<Name>(world, new(nameof(World)));
-        }
-
-        void InitializeSystems()
-        {
-            var system = CreateEntityFixedId(FixedIds.Components.SystemComponent);
-            this.Add<Component>(system);
-            this.Set<DataComponent>(system, new(typeof(SystemComponent)));
-            this.Set<Name>(system, new(nameof(SystemComponent)));
-
-            var scheduleComponent = CreateEntityFixedId(FixedIds.Components.Schedule);
-            this.Add<Component>(scheduleComponent);
-            this.Set<DataComponent>(scheduleComponent, new(typeof(Schedule)));
-            this.Set<Name>(scheduleComponent, new(nameof(Schedule)));
-
-            var removeSystem = CreateEntityFixedId(FixedIds.Actions.Remove);
-            this.Set<Name>(removeSystem, new("Remove Component action"));
-            this.Set<EventActionSystem>(removeSystem, new((world, eventId, entityId, componentId) =>
-            {
-                world.Remove(entityId, componentId);
-            }));
-
-            var killSystem = CreateEntityFixedId(FixedIds.Actions.Kill);
-            this.Set<Name>(killSystem, new("Kill action"));
-            this.Set<EventActionSystem>(killSystem, new((world, eventId, entityId, componentId) =>
-            {
-                world.Kill(entityId);
-            }));
-
-            var panicSystem = CreateEntityFixedId(FixedIds.Actions.Panic);
-            this.Set<Name>(panicSystem, new("Panic action"));
-            this.Set<EventActionSystem>(panicSystem, new((world, eventId, entityId, componentId) =>
-            {
-                var eventEntity = new Entity(eventId, world);
-                var entity = new Entity(entityId, world);
-                var component = new Entity(componentId, world);
-
-                throw new InvalidOperationException(
-                    $"An invalid action ({eventEntity.DisplayName}) " +
-                    $"was performed on the component {component.DisplayName}, " +
-                    $"panicking due to entity {entity.DisplayName}.");
-            }));
-
-            var relationDefinitionComponent = new Entity(FixedIds.Components.RelationDefinition, this);
-            this.Set<EventActionSystem>(relationDefinitionComponent, new((world, eventId, entityId, componentId) =>
-            {
-                if (eventId != FixedIds.Events.OnAdd)
-                {
-                    return;
-                }
-
-                ref var relationDefinition = ref world.GetMutable<RelationDefinition>(entityId);
-
-                var relationType = relationDefinition.RelationType;
-                while (relationType == 0)
-                {
-                    if (_currentRelationId == 0)
-                    {
-                        throw new InvalidOperationException("Cannot create new relation type, ran out of ids");
-                    }
-
-                    if (_relationDefinitionIds[_currentRelationId] == default)
-                    {
-                        relationType = _currentRelationId;
-                    }
-
-                    _currentRelationId++;
-                }
-
-                relationDefinition = new(relationType);
-                _relationDefinitionIds[relationDefinition.RelationType] = entityId;
-            }));
-            relationDefinitionComponent.AddRelation(BuiltInRelationType.OnAdd, relationDefinitionComponent);
-            relationDefinitionComponent.AddRelation(BuiltInRelationType.OnRemove, relationDefinitionComponent);
-
-            var singletonComponent = new Entity(FixedIds.Components.Singleton, this);
-            this.Set<EventActionSystem>(singletonComponent, new((world, eventId, entityId, componentId) =>
-            {
-                var entity = new Entity(entityId, world);
-                if (eventId == FixedIds.Events.OnAdd)
-                {
-                    entity.Add(entity);
-                }
-                else if (eventId == FixedIds.Events.OnRemove)
-                {
-                    entity.Remove(entity);
-                }
-            }));
-            singletonComponent.AddRelation(BuiltInRelationType.OnAdd, singletonComponent);
-            singletonComponent.AddRelation(BuiltInRelationType.OnRemove, singletonComponent);
-
-            this.Add<Relation<OnTargetKill, Kill>>(FixedIds.Relations.ChildOf);
-            this.Add<Relation<OnTargetKill, Kill>>(FixedIds.Relations.IsA);
-
-            var isAComponent = new Entity(FixedIds.Relations.IsA, this);
-            this.Set<EventActionSystem>(isAComponent, new((world, eventId, entityId, componentId) =>
-            {
-                if (eventId == FixedIds.Events.OnAdd && componentId.IsRelationId)
-                {
-                    var superEntityId = Ids.GetCurrentId(componentId.ShortId);
-                    var superArchetype = Archetypes.GetEntityArchetype(superEntityId);
-                    if (superArchetype is null)
-                    {
-                        return;
-                    }
-
-                    for (var i = 0; i < superArchetype.Components.Length; i++)
-                    {
-                        var superComponentId = superArchetype.Components[i];
-                        var superComponentDefinition = GetComponentDefinition(superComponentId);
-                        if (superComponentDefinition.Has(FixedIds.Events.OnExtendIgnore) || superComponentDefinition.Has(FixedIds.Events.OnExtendInherit))
-                        {
-                            continue;
-                        }
-
-                        CopyValueFrom(entityId, superEntityId, superComponentId);
-                    }
-
-                    // unsure if we need to notify queries here
-                }
-                else if (eventId == FixedIds.Events.OnRemove)
-                {
-                    // unsure if we need to notify queries here
-                }
-            }));
-            isAComponent.AddRelation(BuiltInRelationType.OnAdd, isAComponent);
-            isAComponent.AddRelation(BuiltInRelationType.OnRemove, isAComponent);
-
-        }
-    }
-
-    /// <summary>
     /// Creates a new ECS <see cref="World"/>, optionally configuring it with <paramref name="configure"/>
     /// </summary>
     public static World Create(Action<WorldConfiguration>? configure = null)
@@ -345,12 +122,17 @@ public sealed class World : IEntityActions
     {
         if (!Ids.IsReserved(region))
         {
-            throw new InvalidOperationException($"Cannot create an entity with id {id}, as the region {region} was never reserved.");
+            throw new ArgumentException($"Cannot create an entity with id {id}, as the region {region} was never reserved.", nameof(region));
         }
 
         if (!region.Contains(id))
         {
             throw new IdentifierInvalidException(id, $"Given id {id} was not part of the given region {region}");
+        }
+
+        if (id.IsRelationId)
+        {
+            throw new IdentifierInvalidException(id, $"Given id {id} was a relation identifier, cannot create an entity with it.");
         }
 
         lock (_threadLock)
@@ -428,7 +210,6 @@ public sealed class World : IEntityActions
                 var component = new Entity(componentId, this);
                 eventId = FixedIds.Events.OnKill;
                 actionId = component.GetRelationTarget<OnKill>();
-
             }
             else if (componentId.IsRelationId && componentId.ShortId == entity.ShortId)
             {
@@ -694,9 +475,29 @@ public sealed class World : IEntityActions
     /// <inheritdoc/>
     public void Set<T>(Identifier entity, Identifier componentId, T value)
     {
-        if (!Archetypes.IsAlive(entity) || !IsValid(componentId, allowWildcard: false))
+        if (!Archetypes.IsAlive(entity))
         {
             return;
+        }
+
+        // If the id is invalid, try to initialize the given type
+        if (!IsValid(componentId, allowWildcard: false))
+        {
+            if (!componentId.IsRelationId)
+            {
+                // If the given component id is not a relation, then the given id can never be valid,
+                // since the id would be auto-generated via GetEntityForType()
+                return;
+            }
+
+            // Generate component for type T
+            _ = GetEntityForType(typeof(T));
+
+            // If the component id is still not valid, then give up.
+            if (!IsValid(componentId, allowWildcard: false))
+            {
+                return;
+            }
         }
 
         var wasAdded = AddComponentIfMissing(entity, componentId);
@@ -1028,6 +829,10 @@ public sealed class World : IEntityActions
     /// <summary>
     /// Adds the <paramref name="component"/> to the <paramref name="entity"/> if it is missing.
     /// </summary>
+    /// <returns>
+    /// <see langword="true"/> if the <paramref name="component"/> was added, 
+    /// <see langword="false"/> if the entity already has the <paramref name="component"/>.
+    /// </returns>
     private bool AddComponentIfMissing(Identifier entity, Identifier component)
     {
         if (Archetypes.HasComponent(entity, component))

@@ -22,7 +22,7 @@
     <Using Include="Tourmi.EntityComponentSystem.Archetypes" />
     <Using Include="Tourmi.EntityComponentSystem.Attributes" />
     <Using Include="Tourmi.EntityComponentSystem.Components" />
-    <Using Include="Tourmi.EntityComponentSystem.Components.Metacomponents" />
+    <Using Include="Tourmi.EntityComponentSystem.Components.Meta" />
     <Using Include="Tourmi.EntityComponentSystem.Components.Relations" />
     <Using Include="Tourmi.EntityComponentSystem.Components.Tags" />
     <Using Include="Tourmi.EntityComponentSystem.Entities" />

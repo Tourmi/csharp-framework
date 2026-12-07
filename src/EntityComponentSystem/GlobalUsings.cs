@@ -5,7 +5,7 @@ global using Tourmi.EntityComponentSystem.Archetypes;
 global using Tourmi.EntityComponentSystem.Archetypes.ComponentCollections;
 global using Tourmi.EntityComponentSystem.Attributes;
 global using Tourmi.EntityComponentSystem.Components;
-global using Tourmi.EntityComponentSystem.Components.Metacomponents;
+global using Tourmi.EntityComponentSystem.Components.Meta;
 global using Tourmi.EntityComponentSystem.Components.Relations;
 global using Tourmi.EntityComponentSystem.Components.Tags;
 global using Tourmi.EntityComponentSystem.Entities;

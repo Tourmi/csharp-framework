@@ -1,7 +1,7 @@
 ﻿namespace Tourmi.EntityComponentSystem;
 
 /// <summary>
-/// Collection that contains a world's entitity IDs.
+/// Collection that contains a world's entity IDs.
 /// </summary>
 internal partial class IdentifierCollection
 {

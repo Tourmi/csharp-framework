@@ -111,29 +111,6 @@ public static class EntityRelationExtensions
         public void InstanceOf(Identifier baseEntity) => entity.AddRelation(BuiltInRelationType.InstanceOf, baseEntity);
 
         /// <summary>
-        /// The entity requires <typeparamref name="TTarget"/>
-        /// </summary>
-        public void Requires<TTarget>(
-            Requires.DependencyMissingBehavior MissingBehavior = default,
-            Requires.DependencyRemovedBehavior RemovedBehavior = default)
-            => entity.Actions?.Set(
-                entity,
-                new RelationComponentIdentifier(entity.Actions.GetEntityForType<TTarget>().Id.ShortId, BuiltInRelationType.Requires),
-                new Requires(MissingBehavior, RemovedBehavior));
-
-        /// <summary>
-        /// The entity requires the <paramref name="target"/>
-        /// </summary>
-        public void Requires(
-            Identifier target,
-            Requires.DependencyMissingBehavior MissingBehavior = default,
-            Requires.DependencyRemovedBehavior RemovedBehavior = default)
-            => entity.Actions?.Set(
-                entity,
-                new RelationComponentIdentifier(target.ShortId, BuiltInRelationType.Requires),
-                new Requires(MissingBehavior, RemovedBehavior));
-
-        /// <summary>
         /// The entity is subscribed to <typeparamref name="TTarget"/>
         /// </summary>
         public void SubscribedTo<TTarget>() => entity.AddRelation<SubscribedTo, TTarget>();

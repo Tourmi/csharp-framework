@@ -1,6 +1,6 @@
 ﻿global using Tourmi.EntityComponentSystem.Attributes;
 global using Tourmi.EntityComponentSystem.Components;
-global using Tourmi.EntityComponentSystem.Components.Metacomponents;
+global using Tourmi.EntityComponentSystem.Components.Meta;
 global using Tourmi.EntityComponentSystem.Components.Relations;
 global using Tourmi.EntityComponentSystem.Entities;
 global using Tourmi.EntityComponentSystem.Ids;

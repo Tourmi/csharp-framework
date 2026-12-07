@@ -31,13 +31,6 @@ public enum BuiltInRelationType : byte
     InstanceOf = 3,
 
     /// <summary>
-    /// Defines that X requires the component Y. 
-    /// Has configurable behavior (<see cref="Components.Relations.Requires"/>) if Y is missing or removed from the entity.
-    /// <para />ie: Speed component requires Position component.
-    /// </summary>
-    Requires = 4,
-
-    /// <summary>
     /// Defines that X depends on entity Y.
     /// May be used in different ways, but mainly used to declare systems that require other systems to have been run first.
     /// </summary>

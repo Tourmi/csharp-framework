@@ -1,4 +1,4 @@
-﻿namespace Tourmi.EntityComponentSystem.Components.Metacomponents;
+﻿namespace Tourmi.EntityComponentSystem.Components.Meta;
 
 /// <summary>
 /// Marks a relation type as unique, meaning that an entity may only have a single relation of that type.

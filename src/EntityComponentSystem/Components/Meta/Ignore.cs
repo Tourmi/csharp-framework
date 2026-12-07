@@ -1,4 +1,4 @@
-﻿namespace Tourmi.EntityComponentSystem.Components.Metacomponents;
+﻿namespace Tourmi.EntityComponentSystem.Components.Meta;
 
 /// <summary>
 /// When part of a Relation{OnExtend, Ignore} metacomponent, 

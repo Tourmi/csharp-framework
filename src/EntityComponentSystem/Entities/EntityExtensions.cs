@@ -103,14 +103,27 @@ public static class EntityExtensions
         public void Modified(Identifier componentId) => entity.Actions?.Modified(entity, componentId);
 
         /// <summary>
-        /// Sets the component for the entity, adding it if the entity did not contain it.
+        /// Sets the <paramref name="value"/> of the component represented by the same given type for the entity, adding it if the entity did not contain it.
         /// </summary>
-        public void Set<TComponent>(TComponent component) => entity.Actions?.Set(entity, component);
+        public void Set<TValue>(TValue value) => entity.Actions?.Set(entity, value);
 
         /// <summary>
-        /// Sets the component with <paramref name="componentId"/> for the entity, adding it if the entity did not contain it.
+        /// Sets the <paramref name="value"/> of the component represented by the type <typeparamref name="TComponent"/> for the entity, adding it if the entity did not contain it.
         /// </summary>
-        public void Set<TComponent>(Identifier componentId, TComponent component) => entity.Actions?.Set(entity, componentId, component);
+        public void Set<TComponent, TValue>(TValue value)
+        {
+            if (entity.Actions is null)
+            {
+                return;
+            }
+
+            entity.Set(entity.Actions.GetEntityForType<TComponent>().Id, value);
+        }
+
+        /// <summary>
+        /// Sets the <paramref name="value"/> of the component with <paramref name="componentId"/> for the entity, adding it if the entity did not contain it.
+        /// </summary>
+        public void Set<TValue>(Identifier componentId, TValue value) => entity.Actions?.Set(entity, componentId, value);
 
         /// <summary>
         /// Kills the entity, deleting its components.

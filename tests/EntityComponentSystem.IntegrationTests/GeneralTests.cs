@@ -1,4 +1,6 @@
-﻿namespace Tourmi.EntityComponentSystem;
+﻿using Tourmi.EntityComponentSystem.Components.Tags;
+
+namespace Tourmi.EntityComponentSystem;
 
 [TestFixture]
 internal class GeneralTests
@@ -6,8 +8,35 @@ internal class GeneralTests
     private record struct Position(int X, int Y);
     private record struct Speed(int X, int Y);
     private record struct SomeComponent(float SomeValue);
-    [ComponentRelationType(256)]
-    private record struct SomeCustomRelation();
+
+    [ComponentRelationType(RelationId)]
+    [TagComponent]
+    private record struct SomeCustomRelation()
+    {
+        internal const ushort RelationId = 256;
+    }
+
+    [ComponentRelationType(RelationId)]
+    private readonly record struct Requires(
+        Requires.DependencyMissingBehavior MissingBehavior = default,
+        Requires.DependencyRemovedBehavior RemovedBehavior = default)
+    {
+        internal const ushort RelationId = 257;
+
+        internal enum DependencyMissingBehavior
+        {
+            Add = 0,
+            Cancel = 1,
+            Panic = 2,
+        }
+
+        internal enum DependencyRemovedBehavior
+        {
+            RemoveThis = 0,
+            Cancel = 1,
+            Panic = 2,
+        }
+    }
 
     [Test]
     public void CreateKillAndIdRecycling()
@@ -106,13 +135,15 @@ internal class GeneralTests
         var dependency2 = ecs.CreateEntity();
         var dependent = ecs.CreateEntity();
 
-        dependent.Add(dependency1);
-        dependent.Add(dependency2);
-        dependent.Requires(dependency1, Requires.DependencyMissingBehavior.Add, Requires.DependencyRemovedBehavior.RemoveThis);
-        dependent.Requires(dependency2, Requires.DependencyMissingBehavior.Panic, Requires.DependencyRemovedBehavior.Panic);
+        dependent.Set(
+            new RelationComponentIdentifier(dependency1.Id.ShortId, Requires.RelationId),
+            new Requires(Requires.DependencyMissingBehavior.Add, Requires.DependencyRemovedBehavior.RemoveThis));
+        dependent.Set(
+            new RelationComponentIdentifier(dependency2.Id.ShortId, Requires.RelationId),
+            new Requires(Requires.DependencyMissingBehavior.Panic, Requires.DependencyRemovedBehavior.Panic));
 
-        var relationValue1 = dependent.Get<Requires>(new RelationComponentIdentifier(dependency1.Id.ShortId, BuiltInRelationType.Requires));
-        var relationValue2 = dependent.Get<Requires>(new RelationComponentIdentifier(dependency2.Id.ShortId, BuiltInRelationType.Requires));
+        var relationValue1 = dependent.Get<Requires>(new RelationComponentIdentifier(dependency1.Id.ShortId, Requires.RelationId));
+        var relationValue2 = dependent.Get<Requires>(new RelationComponentIdentifier(dependency2.Id.ShortId, Requires.RelationId));
 
         Assert.Multiple(() =>
         {
@@ -259,7 +290,7 @@ internal class GeneralTests
     {
         var ecs = World.Create();
 
-        using var query = Query.FromDynamicParam<Entity>(ecs);
+        using var query = Query.FromQueryParam<ParamGroup<Entity, Include<Prefab>>>(ecs);
 
         var entity = ecs.CreateEntity();
         var component = ecs.CreateTag();
@@ -637,7 +668,7 @@ internal class GeneralTests
         var target = ecs.CreateEntity();
         var relationDefinition = ecs.GetEntityForType<SomeCustomRelation>();
         relationDefinition.AddRelation<OnTargetKill, Panic>();
-        child.AddRelation(256, target);
+        child.AddRelation(SomeCustomRelation.RelationId, target);
 
         var targetId = target.Id;
 
@@ -718,7 +749,7 @@ internal class GeneralTests
         var hasOnModifiedHandlerRun = false;
         var hasOnRemoveHandlerRun = false;
 
-        var relationDefinition = new ComponentEntity(ecs.GetEntityForType<SomeCustomRelation>());
+        var relationDefinition = new ComponentEntity(ecs.GetEntityForType<Requires>());
         _ = relationDefinition.OnAdd((world, eventId, entityId, componentId) =>
         {
             hasOnAddHandlerRun = true;
@@ -732,15 +763,15 @@ internal class GeneralTests
 
         var entity = ecs.CreateEntity();
         var targetEntity = ecs.CreateEntity();
-        var relationId = new RelationComponentIdentifier(targetEntity.Id.ShortId, 256);
+        var relationId = new RelationComponentIdentifier(targetEntity.Id.ShortId, Requires.RelationId);
 
-        entity.AddRelation(256, targetEntity);
+        entity.AddRelation(257, targetEntity);
         Assert.That(hasOnAddHandlerRun, Is.True);
         Assert.That(hasOnModifiedHandlerRun, Is.False);
         Assert.That(hasOnRemoveHandlerRun, Is.False);
 
         hasOnAddHandlerRun = false;
-        entity.Set(relationId, new SomeCustomRelation());
+        entity.Set(relationId, new Requires());
         Assert.That(hasOnAddHandlerRun, Is.False);
         Assert.That(hasOnModifiedHandlerRun, Is.True);
         Assert.That(hasOnRemoveHandlerRun, Is.False);
@@ -752,7 +783,7 @@ internal class GeneralTests
         Assert.That(hasOnRemoveHandlerRun, Is.False);
 
         hasOnModifiedHandlerRun = false;
-        entity.RemoveRelation(256, targetEntity);
+        entity.RemoveRelation(257, targetEntity);
         Assert.That(hasOnAddHandlerRun, Is.False);
         Assert.That(hasOnModifiedHandlerRun, Is.False);
         Assert.That(hasOnRemoveHandlerRun, Is.True);
