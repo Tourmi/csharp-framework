@@ -138,12 +138,12 @@ internal readonly record struct ParamCallbacks<[DynamicallyAccessedMembers(Inter
         {
             var componentId = QueryParam.UnsafeCastCache<StrongBox<Identifier>>(globalCache).Value;
 
-            return new(archetype.GetComponentCollection<TOther>(componentId));
+            return new(QueryParam.GetComponentCollection<TOther>(world, archetype, componentId));
         }
 
         static void FreeArchetypeCache(QueryParamArchetypeCache existingCache, QueryParamGlobalCache globalCache, World world, Archetype archetype)
         {
-            // Nothing to free
+            QueryParam.FreeComponentCollection<TOther>(existingCache);
         }
 
         static TOther CreateFrom(QueryParamEntityInfo entry)

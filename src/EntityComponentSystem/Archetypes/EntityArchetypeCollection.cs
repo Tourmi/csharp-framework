@@ -11,14 +11,29 @@ namespace Tourmi.EntityComponentSystem.Archetypes;
 /// </remarks>
 internal class EntityArchetypeCollection
 {
+    /// <summary>
+    /// Raised when a new archetype is created.
+    /// </summary>
+    public event Action<Archetype>? ArchetypeAdded;
+
+    /// <summary>
+    /// Raised when an archetype is deleted. (Usually when reclaiming free space)
+    /// </summary>
+    public event Action<Archetype>? ArchetypeRemoved;
+
     private readonly LazyPagedArray<ArchetypeEntityEntry> _entities;
     private readonly IdentifiersToArchetypeDictionary _archetypes;
+    private readonly Dictionary<Identifier, HashSet<Action>> _entityChangedArchetypeHandlers;
 
     public EntityArchetypeCollection(uint initialCapacity = 0x1000)
     {
         _entities = new();
         _entities.EnsureCapacity(initialCapacity);
         _archetypes = new(this);
+        _entityChangedArchetypeHandlers = [];
+
+        _archetypes.ArchetypeAdded += a => ArchetypeAdded?.Invoke(a);
+        _archetypes.ArchetypeRemoved += a => ArchetypeRemoved?.Invoke(a);
     }
 
     /// <summary>
@@ -53,6 +68,13 @@ internal class EntityArchetypeCollection
     {
         var movedEntity = _entities[entityId].AddComponent(componentId, dataType);
         ProcessMovedEntity(movedEntity);
+        if (_entityChangedArchetypeHandlers.TryGetValue(entityId, out var handlers))
+        {
+            foreach (var handler in handlers)
+            {
+                handler.Invoke();
+            }
+        }
     }
 
     /// <summary>
@@ -61,8 +83,16 @@ internal class EntityArchetypeCollection
     /// </summary>
     public void RemoveComponent(Identifier entityId, Identifier componentId)
     {
+        var oldArchetype = _entities[entityId].Archetype;
         var movedEntity = _entities[entityId].RemoveComponent(componentId);
         ProcessMovedEntity(movedEntity);
+        if (_entityChangedArchetypeHandlers.TryGetValue(entityId, out var handlers))
+        {
+            foreach (var handler in handlers)
+            {
+                handler.Invoke();
+            }
+        }
     }
 
     /// <summary>
@@ -103,6 +133,30 @@ internal class EntityArchetypeCollection
     /// Returns all archetypes
     /// </summary>
     internal IEnumerable<Archetype> GetArchetypes() => _archetypes.Values;
+
+    internal void AddEntityChangedArchetypeHandler(Identifier entityId, Action callback)
+    {
+        if (!_entityChangedArchetypeHandlers.TryGetValue(entityId, out var handlers))
+        {
+            handlers = [];
+            _entityChangedArchetypeHandlers[entityId] = handlers;
+        }
+
+        handlers.Add(callback);
+    }
+
+    internal void RemoveEntityChangedArchetypeHandler(Identifier entityId, Action callback)
+    {
+        if (!_entityChangedArchetypeHandlers.TryGetValue(entityId, out var handlers))
+        {
+            return;
+        }
+
+        if (!handlers.Remove(callback))
+        {
+            return;
+        }
+    }
 
     /// <summary>
     /// Returns all existing archetypes that contain the 

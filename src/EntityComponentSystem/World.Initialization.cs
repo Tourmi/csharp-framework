@@ -117,8 +117,7 @@ public sealed partial class World // World.Initialization
             Add(FixedIds.Components.Prefab, FixedIds.Events.OnExtendIgnore);
             Add(FixedIds.Components.Singleton, FixedIds.Events.OnExtendIgnore);
             Add(FixedIds.Components.ExcludedFromQueries, FixedIds.Events.OnExtendIgnore);
-
-            Add(FixedIds.Components.Disabled, FixedIds.Events.OnExtendInherit);
+            Add(FixedIds.Components.Disabled, FixedIds.Events.OnExtendIgnore);
 
             var singleton = new Entity(FixedIds.Components.Singleton, this);
             this.Add<Component>(singleton);

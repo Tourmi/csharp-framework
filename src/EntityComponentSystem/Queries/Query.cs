@@ -12,6 +12,7 @@ public sealed class Query : IDisposable
     private readonly World _world;
     private readonly EntityFilter _filter;
     private readonly List<Archetype> _cachedArchetypes = [];
+    private readonly Dictionary<Identifier, int> _handlerCountPerEntity = [];
 
     private bool _isArchetypeCacheDirty = true;
 
@@ -20,8 +21,8 @@ public sealed class Query : IDisposable
         _world = world.ThrowIfNull();
         _filter = filter;
 
-        _world.Archetypes.ComponentsToArchetypes.ArchetypeAdded += OnArchetypeAdded;
-        _world.Archetypes.ComponentsToArchetypes.ArchetypeRemoved += OnArchetypeRemoved;
+        _world.Archetypes.ArchetypeAdded += OnArchetypeAdded;
+        _world.Archetypes.ArchetypeRemoved += OnArchetypeRemoved;
     }
 
     internal World World => _world;
@@ -67,7 +68,7 @@ public sealed class Query : IDisposable
     public void PurgeCache()
     {
         _isArchetypeCacheDirty = true;
-        _cachedArchetypes.Clear();
+        ClearArchetypeCache();
         _filter.PurgeCache();
     }
 
@@ -76,9 +77,9 @@ public sealed class Query : IDisposable
     /// </summary>
     public void Dispose()
     {
-        _cachedArchetypes.Clear();
-        _world.Archetypes.ComponentsToArchetypes.ArchetypeAdded -= OnArchetypeAdded;
-        _world.Archetypes.ComponentsToArchetypes.ArchetypeRemoved -= OnArchetypeRemoved;
+        ClearArchetypeCache();
+        _world.Archetypes.ArchetypeAdded -= OnArchetypeAdded;
+        _world.Archetypes.ArchetypeRemoved -= OnArchetypeRemoved;
     }
 
     /// <summary>
@@ -122,27 +123,153 @@ public sealed class Query : IDisposable
             return _cachedArchetypes;
         }
 
-        _cachedArchetypes.Clear();
+        ClearArchetypeCache();
         _isArchetypeCacheDirty = false;
 
         foreach (var archetype in _world.Archetypes.GetArchetypes())
         {
-            if (_filter.ArchetypeMatches(archetype))
-            {
-                _cachedArchetypes.Add(archetype);
-            }
+            AddToCacheIfMatch(archetype);
         }
 
         return _cachedArchetypes;
     }
 
-    private void OnArchetypeAdded(Archetype archetype)
+    private void OnArchetypeAdded(Archetype archetype) => AddToCacheIfMatch(archetype);
+
+    private void OnArchetypeRemoved(Archetype archetype) => RemoveFromCache(archetype);
+
+    private void AddToCacheIfMatch(Archetype archetype)
     {
-        if (_filter.ArchetypeMatches(archetype))
+        if (!_filter.ArchetypeMatches(archetype))
         {
-            _cachedArchetypes.Add(archetype);
+            return;
+        }
+
+        _cachedArchetypes.Add(archetype);
+
+        if (!_filter.CanHaveInheritedComponents())
+        {
+            return;
+        }
+
+        IncrementHandlerCountsRecursive(archetype);
+
+        void IncrementHandlerCountsRecursive(Archetype archetype)
+        {
+            foreach (var component in archetype.Components)
+            {
+                if (!component.IsRelationId)
+                {
+                    continue;
+                }
+
+                var relationId = component.ToRelationId();
+
+                if (relationId.BuiltInRelationTypeOrNull is not BuiltInRelationType.IsA)
+                {
+                    continue;
+                }
+
+                var targetId = _world.GetRelationTarget(relationId);
+                if (targetId == default)
+                {
+                    continue;
+                }
+
+                var handlerCount = _handlerCountPerEntity.GetValueOrDefault(targetId);
+                handlerCount += 1;
+
+                if (handlerCount is 1)
+                {
+                    _world.Archetypes.AddEntityChangedArchetypeHandler(targetId, OnEntityChangedArchetype);
+                }
+
+                _handlerCountPerEntity[targetId] = handlerCount;
+
+                var superArchetype = _world.Archetypes.GetEntityArchetype(targetId);
+                if (superArchetype is not null)
+                {
+                    IncrementHandlerCountsRecursive(superArchetype);
+                }
+            }
         }
     }
 
-    private void OnArchetypeRemoved(Archetype archetype) => _cachedArchetypes.Remove(archetype);
+    private void RemoveFromCache(Archetype archetype)
+    {
+        if (!_cachedArchetypes.Remove(archetype))
+        {
+            return;
+        }
+
+        if (!_filter.CanHaveInheritedComponents())
+        {
+            return;
+        }
+
+        DecrementHandlerCountsRecursive(archetype);
+
+        void DecrementHandlerCountsRecursive(Archetype archetype)
+        {
+            foreach (var component in archetype.Components)
+            {
+                if (!component.IsRelationId)
+                {
+                    continue;
+                }
+
+                var relationId = component.ToRelationId();
+
+                if (relationId.BuiltInRelationTypeOrNull is not BuiltInRelationType.IsA)
+                {
+                    continue;
+                }
+
+                var targetId = _world.GetRelationTarget(relationId);
+                if (targetId == default)
+                {
+                    continue;
+                }
+
+                if (!_handlerCountPerEntity.TryGetValue(targetId, out var handlerCount))
+                {
+                    continue;
+                }
+
+                handlerCount -= 1;
+                if (handlerCount > 0)
+                {
+                    _handlerCountPerEntity[targetId] = handlerCount;
+                }
+                else
+                {
+                    _handlerCountPerEntity.Remove(targetId);
+                    _world.Archetypes.RemoveEntityChangedArchetypeHandler(targetId, OnEntityChangedArchetype);
+                }
+
+                var superArchetype = _world.Archetypes.GetEntityArchetype(targetId);
+                if (superArchetype is not null)
+                {
+                    DecrementHandlerCountsRecursive(superArchetype);
+                }
+            }
+        }
+    }
+
+    private void ClearArchetypeCache()
+    {
+        foreach (var (id, count) in _handlerCountPerEntity)
+        {
+            if (count > 0)
+            {
+                _world.Archetypes.RemoveEntityChangedArchetypeHandler(id, OnEntityChangedArchetype);
+            }
+        }
+
+        _cachedArchetypes.Clear();
+        _handlerCountPerEntity.Clear();
+        _isArchetypeCacheDirty = true;
+    }
+
+    private void OnEntityChangedArchetype() => ClearArchetypeCache();
 }

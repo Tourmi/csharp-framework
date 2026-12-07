@@ -28,8 +28,11 @@ public readonly ref struct OutRef<T>(ref T reference) : IQueryParam<OutRef<T>>
     static QueryParamArchetypeCache IQueryParam<OutRef<T>>.GetArchetypeCache(World world, Archetype archetype, QueryParamGlobalCache globalCache)
     {
         var componentId = QueryParam.UnsafeCastCache<StrongBox<Identifier>>(globalCache).Value;
-        return new(archetype.GetComponentCollection<T>(componentId));
+        return new(QueryParam.GetComponentCollection<T>(world, archetype, componentId));
     }
+
+    static void IQueryParam<OutRef<T>>.FreeArchetypeCache(QueryParamArchetypeCache existingCache, QueryParamGlobalCache globalCache, World world, Archetype archetype)
+        => QueryParam.FreeComponentCollection<T>(existingCache);
 
     static OutRef<T> IQueryParam<OutRef<T>>.CreateFrom(QueryParamEntityInfo entry)
     {

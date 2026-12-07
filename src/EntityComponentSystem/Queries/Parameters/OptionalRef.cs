@@ -55,13 +55,16 @@ public readonly ref struct OptionalRef<T>() : IQueryParam<OptionalRef<T>>
     {
         var componentId = QueryParam.UnsafeCastCache<StrongBox<Identifier>>(globalCache).Value;
 
-        if (!archetype.HasComponent(componentId))
+        if (!QueryParam.HasComponent(world, archetype, componentId))
         {
             return new(null);
         }
 
-        return new(archetype.GetComponentCollection<T>(componentId));
+        return new(QueryParam.GetComponentCollection<T>(world, archetype, componentId));
     }
+
+    static void IQueryParam<OptionalRef<T>>.FreeArchetypeCache(QueryParamArchetypeCache existingCache, QueryParamGlobalCache globalCache, World world, Archetype archetype)
+        => QueryParam.FreeComponentCollection<T>(existingCache);
 
     static OptionalRef<T> IQueryParam<OptionalRef<T>>.CreateFrom(QueryParamEntityInfo entry)
     {

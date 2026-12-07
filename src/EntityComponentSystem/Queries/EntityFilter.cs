@@ -14,9 +14,11 @@ public sealed class EntityFilter
     private readonly HashSet<Identifier> _excludedComponentIds = [];
     private readonly HashSet<Identifier> _specifiedComponentIds = [];
     private readonly HashSet<Identifier> _defaultExcludedComponentIds = [];
+    private readonly HashSet<Identifier> _inheritableComponents = [];
     private readonly bool _hasDefaultExcludedComponents;
 
     private bool _shouldFetchDefaultExcludedComponents;
+    private bool _canHaveInheritedComponents;
 
     internal EntityFilter(World world, bool hasDefaultExcludedComponents = true)
     {
@@ -81,72 +83,28 @@ public sealed class EntityFilter
     public void PurgeCache() => _shouldFetchDefaultExcludedComponents = _hasDefaultExcludedComponents;
 
     /// <summary>
+    /// Returns <see langword="true"/> if the filter's component list has any components that can be inherited.
+    /// </summary>
+    internal bool CanHaveInheritedComponents()
+    {
+        InitializeCache();
+
+        return _canHaveInheritedComponents;
+    }
+
+    /// <summary>
     /// Returns <see langword="true"/> if the given <paramref name="archetype"/> passes this filter.
     /// </summary>
     internal bool ArchetypeMatches(Archetype archetype)
     {
         _ = archetype.ThrowIfNull();
 
-        if (_shouldFetchDefaultExcludedComponents)
-        {
-            _shouldFetchDefaultExcludedComponents = false;
-            _defaultExcludedComponentIds.Clear();
+        InitializeCache();
 
-            var query = _world.GetCachedQueryFor<With<ExcludedFromQueries>>();
-
-            // Bad, since it should only be purged if entities having the
-            // ExcludedFromQueries component changed, but works for now
-            // TODO: Fix this
-            query.PurgeCache();
-
-            query.ForEach((Identifier id) =>
-            {
-                if (!_specifiedComponentIds.Contains(id))
-                {
-                    _ = _defaultExcludedComponentIds.Add(id);
-                }
-            });
-        }
-
-        foreach (var componentId in archetype.Components)
-        {
-            foreach (var excludedComponent in _excludedComponentIds)
-            {
-                if (RelationsMatch(componentId, excludedComponent))
-                {
-                    return false;
-                }
-            }
-
-            foreach (var excludedComponent in _defaultExcludedComponentIds)
-            {
-                if (RelationsMatch(componentId, excludedComponent))
-                {
-                    return false;
-                }
-            }
-        }
-
-        foreach (var requiredComponentId in _requiredComponentIds)
-        {
-            var hasComponent = false;
-
-            foreach (var componentId in archetype.Components)
-            {
-                if (RelationsMatch(componentId, requiredComponentId))
-                {
-                    hasComponent = true;
-                    break;
-                }
-            }
-
-            if (!hasComponent)
-            {
-                return false;
-            }
-        }
-
-        return true;
+        return
+            AllComponentsMatchExpectedResult(archetype, _excludedComponentIds, expectedResult: false) &&
+            AllComponentsMatchExpectedResult(archetype, _defaultExcludedComponentIds, expectedResult: false) &&
+            AllComponentsMatchExpectedResult(archetype, _requiredComponentIds, expectedResult: true);
     }
 
     private Identifier GetParametrizedComponentId(Identifier id)
@@ -182,7 +140,80 @@ public sealed class EntityFilter
         return false;
     }
 
-    private bool RelationsMatch(Identifier component, Identifier componentToMatch)
+    private bool AllComponentsMatchExpectedResult(Archetype archetype, HashSet<Identifier> componentsToMatch, bool expectedResult)
+    {
+        foreach (var componentToMatch in componentsToMatch)
+        {
+            var result = ComponentMatchesExpectedResult(archetype, componentToMatch, expectedResult, _inheritableComponents.Contains(componentToMatch));
+
+            /* result,  expected,   action
+             * true,    true,       continue
+             * false,   true,       return false early
+             * true,    false,      continue
+             * false,   false,      return false early
+             */
+            if (!result)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private bool ComponentMatchesExpectedResult(Archetype archetype, Identifier componentToMatch, bool expectedResult, bool recursive)
+    {
+        foreach (var componentId in archetype.Components)
+        {
+            if (ComponentMatches(componentId, componentToMatch))
+            {
+                return expectedResult;
+            }
+        }
+
+        if (!recursive)
+        {
+            return !expectedResult;
+        }
+
+        foreach (var component in archetype.Components)
+        {
+            if (!component.IsRelationId)
+            {
+                continue;
+            }
+
+            var relationId = component.ToRelationId();
+            if (relationId.BuiltInRelationTypeOrNull is not BuiltInRelationType.IsA)
+            {
+                continue;
+            }
+
+            var superEntityId = _world.GetRelationTarget(relationId);
+            var superArchetype = _world.Archetypes.GetEntityArchetype(superEntityId);
+            if (superArchetype is null)
+            {
+                continue;
+            }
+
+            var result = ComponentMatchesExpectedResult(superArchetype, componentToMatch, expectedResult, true);
+
+            /* result,  expected,   action
+             * true,    true,       return true early
+             * false,   true,       continue
+             * true,    false,      continue
+             * false,   false,      return false early
+             */
+            if (result == expectedResult)
+            {
+                return expectedResult;
+            }
+        }
+
+        return !expectedResult;
+    }
+
+    private bool ComponentMatches(Identifier component, Identifier componentToMatch)
     {
         if (component == componentToMatch)
         {
@@ -227,5 +258,63 @@ public sealed class EntityFilter
         }
 
         return false;
+    }
+
+    private void InitializeCache()
+    {
+        if (!_shouldFetchDefaultExcludedComponents)
+        {
+            return;
+        }
+
+        _shouldFetchDefaultExcludedComponents = false;
+        _defaultExcludedComponentIds.Clear();
+        _inheritableComponents.Clear();
+
+        var query = _world.GetCachedQueryFor<With<ExcludedFromQueries>>();
+
+        // Bad, since it should only be purged if entities having the
+        // ExcludedFromQueries component changed, but works for now
+        // TODO: Fix this
+        query.PurgeCache();
+
+        query.ForEach((Identifier id) =>
+        {
+            if (!_specifiedComponentIds.Contains(id))
+            {
+                _ = _defaultExcludedComponentIds.Add(id);
+            }
+        });
+
+        LoadInheritableComponents(_requiredComponentIds);
+        LoadInheritableComponents(_excludedComponentIds);
+        LoadInheritableComponents(_defaultExcludedComponentIds);
+        _canHaveInheritedComponents = _inheritableComponents.Count > 0;
+    }
+
+    private void LoadInheritableComponents(HashSet<Identifier> sourceCollection)
+    {
+        foreach (var id in sourceCollection)
+        {
+            var definitionId = id;
+            if (id.IsRelationId)
+            {
+                var relationId = id.ToRelationId();
+                if (relationId.BuiltInRelationTypeOrNull is BuiltInRelationType.Wildcard)
+                {
+                    _inheritableComponents.Add(id);
+                    continue;
+                }
+
+                definitionId = _world.GetRelationDefinition(relationId.RelationType);
+            }
+
+            if (!_world.Has(definitionId, FixedIds.Events.OnExtendInherit))
+            {
+                continue;
+            }
+
+            _inheritableComponents.Add(id);
+        }
     }
 }
