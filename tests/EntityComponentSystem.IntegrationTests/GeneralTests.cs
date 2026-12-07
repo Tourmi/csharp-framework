@@ -290,7 +290,7 @@ internal class GeneralTests
     {
         var ecs = World.Create();
 
-        using var query = Query.FromQueryParam<ParamGroup<Entity, Include<Prefab>>>(ecs);
+        using var query = Query.FromQueryParam<ParamGroup<Entity, Allow<Prefab>>>(ecs);
 
         var entity = ecs.CreateEntity();
         var component = ecs.CreateTag();

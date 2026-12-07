@@ -105,7 +105,7 @@ internal class ExcludeFromQueriesTests
     }
 
     [Test]
-    public void CanManuallyInclude()
+    public void CanManuallyAllow()
     {
         var ecs = World.Create();
 
@@ -122,7 +122,7 @@ internal class ExcludeFromQueriesTests
 
         var wasExcludedEntityProcessed = false;
         var wasOtherEntityProcessed = false;
-        ecs.GetCachedQueryFor<ParamGroup<float, Include<int>>>().ForEach((Entity entity, float val) =>
+        ecs.GetCachedQueryFor<ParamGroup<float, Allow<int>>>().ForEach((Entity entity, float val) =>
         {
             if (entity.Id == excludedEntityId)
             {

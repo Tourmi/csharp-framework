@@ -116,7 +116,7 @@ public static class ComponentEntityExtensions
 
         /// <summary>
         /// Excludes entities which have this <paramref name="component"/> from queries by default.
-        /// <see cref="Include{T}"/> may be used to still include the entity in queries.
+        /// <see cref="Allow{T}"/> may be used to still include the entity in queries.
         /// </summary>
         /// <remarks>
         /// Note that any queries created before calling this function will need their cache purged for them to start excluding the component.

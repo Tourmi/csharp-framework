@@ -5,9 +5,9 @@
 /// Useful when a query should also return entities with <see cref="Disabled"/>, <see cref="Prefab"/>, 
 /// or any other components marked with <see cref="ExcludedFromQueries"/>.
 /// </summary>
-public readonly ref struct Include<T>() : IQueryParam<Include<T>>
+public readonly ref struct Allow<T>() : IQueryParam<Allow<T>>
 {
-    static Include<T> IQueryParam<Include<T>>.CreateFrom(QueryParamEntityInfo entry) => default;
+    static Allow<T> IQueryParam<Allow<T>>.CreateFrom(QueryParamEntityInfo entry) => default;
 
-    static void IQueryParam<Include<T>>.UpdateFilter(EntityFilter filter) => filter.Allows<T>();
+    static void IQueryParam<Allow<T>>.UpdateFilter(EntityFilter filter) => filter.Allows<T>();
 }
