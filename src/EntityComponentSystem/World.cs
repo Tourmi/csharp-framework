@@ -160,7 +160,7 @@ public sealed partial class World : IEntityActions
             return Archetypes.IsAlive(id);
         }
 
-        var relationId = new RelationComponentIdentifier(id);
+        var relationId = new RelationIdentifier(id);
 
         var relationType = relationId.RelationType;
         if (relationType == 0)
@@ -214,7 +214,7 @@ public sealed partial class World : IEntityActions
             else if (componentId.IsRelationId && componentId.ShortId == entity.ShortId)
             {
                 // Entity is part of a Relation<*, Entity>
-                var relationId = new RelationComponentIdentifier(componentId);
+                var relationId = new RelationIdentifier(componentId);
                 eventId = FixedIds.Events.OnTargetKill;
 
                 var relationDefinition = new Entity(_relationDefinitionIds[relationId.RelationType], this);
@@ -272,7 +272,7 @@ public sealed partial class World : IEntityActions
 
             foreach (var component in entityArchetype.Value.Archetype.Components)
             {
-                if (!component.IsRelationId || new RelationComponentIdentifier(component).BuiltInRelationTypeOrNull is not BuiltInRelationType.IsA)
+                if (!component.IsRelationId || new RelationIdentifier(component).BuiltInRelationTypeOrNull is not BuiltInRelationType.IsA)
                 {
                     continue;
                 }
@@ -305,7 +305,7 @@ public sealed partial class World : IEntityActions
                             continue;
                         }
 
-                        var targetRelation = new RelationComponentIdentifier(targetComponent);
+                        var targetRelation = new RelationIdentifier(targetComponent);
                         if (targetRelation.RelationType != relationId.RelationType)
                         {
                             continue;
@@ -375,7 +375,7 @@ public sealed partial class World : IEntityActions
 
         foreach (var component in entityArchetype.Value.Archetype.Components)
         {
-            if (!component.IsRelationId || new RelationComponentIdentifier(component).BuiltInRelationTypeOrNull is not BuiltInRelationType.IsA)
+            if (!component.IsRelationId || new RelationIdentifier(component).BuiltInRelationTypeOrNull is not BuiltInRelationType.IsA)
             {
                 continue;
             }
@@ -584,7 +584,7 @@ public sealed partial class World : IEntityActions
 
         foreach (var component in archetype.Components)
         {
-            if (component.IsRelationId && new RelationComponentIdentifier(component).RelationType == relationType)
+            if (component.IsRelationId && new RelationIdentifier(component).RelationType == relationType)
             {
                 return Ids.GetCurrentId(component);
             }
@@ -594,7 +594,7 @@ public sealed partial class World : IEntityActions
     }
 
     /// <inheritdoc/>
-    public Identifier GetRelationTarget(RelationComponentIdentifier relation)
+    public Identifier GetRelationTarget(RelationIdentifier relation)
     {
         if (!IsValid(relation))
         {
@@ -624,7 +624,7 @@ public sealed partial class World : IEntityActions
                 var relationType = relationDefinition.Get<RelationDefinition>().RelationType;
                 var targetId = targetEntity.Id;
 
-                entityId = new RelationComponentIdentifier(targetId.ShortId, relationType);
+                entityId = new RelationIdentifier(targetId.ShortId, relationType);
                 AttachEntityToType(type, entityId);
 
                 return new Entity(entityId, this);
@@ -728,7 +728,7 @@ public sealed partial class World : IEntityActions
         }
     }
 
-    internal bool TransitiveRelationsMatch(RelationComponentIdentifier relation, RelationComponentIdentifier relationToMatch)
+    internal bool TransitiveRelationsMatch(RelationIdentifier relation, RelationIdentifier relationToMatch)
     {
         if (relation == relationToMatch)
         {
@@ -749,7 +749,7 @@ public sealed partial class World : IEntityActions
                 continue;
             }
 
-            var targetRelation = new RelationComponentIdentifier(targetComponent);
+            var targetRelation = new RelationIdentifier(targetComponent);
             if (targetRelation.RelationType != relationToMatch.RelationType)
             {
                 continue;
@@ -782,45 +782,45 @@ public sealed partial class World : IEntityActions
     {
         var entity = entityId.ShortId != 0 ? CreateEntityFixedId(entityId) : CreateEntity();
         entityId = entity.Id;
-        entity.Set(new Name(type.Name));
+        entity.Set(FixedIds.Components.Name, new Name(type.Name));
         AttachEntityToType(type, entityId);
 
-        entity.Add<Component>();
+        entity.Add(FixedIds.Components.Component);
 
         if (type.GetCustomAttribute<TagComponentAttribute>() is null)
         {
-            entity.Set(new DataComponent(type));
+            entity.Set(FixedIds.Components.DataComponent, new DataComponent(type));
         }
 
         var relationTypeAttribute = type.GetCustomAttribute<ComponentRelationTypeAttribute>();
         if (relationTypeAttribute is not null)
         {
-            entity.Set(new RelationDefinition(relationTypeAttribute.RelationType));
+            entity.Set(FixedIds.Components.RelationDefinition, new RelationDefinition(relationTypeAttribute.RelationType));
 
             if (relationTypeAttribute.IsUnique)
             {
-                entity.Add<Unique>();
+                entity.Add(FixedIds.Components.Unique);
             }
 
             if (relationTypeAttribute.IsReflective)
             {
-                entity.Add<Reflective>();
+                entity.Add(FixedIds.Components.Reflective);
             }
 
             if (relationTypeAttribute.IsTransitive)
             {
-                entity.Add<Transitive>();
+                entity.Add(FixedIds.Components.Transitive);
             }
 
             if (relationTypeAttribute.IsSymmetric)
             {
-                entity.Add<Symmetric>();
+                entity.Add(FixedIds.Components.Symmetric);
             }
         }
 
         if (type.GetCustomAttribute<SingletonAttribute>() is not null)
         {
-            entity.Add<Singleton>();
+            entity.Add(FixedIds.Components.Singleton);
         }
 
         return entityId;
@@ -843,7 +843,7 @@ public sealed partial class World : IEntityActions
         var definitionId = component;
         if (component.IsRelationId)
         {
-            var relationId = new RelationComponentIdentifier(component);
+            var relationId = new RelationIdentifier(component);
             definitionId = _relationDefinitionIds[relationId.RelationType];
             if (Has(definitionId, FixedIds.Components.Unique) && Owns(entity, relationId.WithTarget(FixedIds.Relations.Wildcard.ShortId)))
             {

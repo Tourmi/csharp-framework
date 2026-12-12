@@ -1,7 +1,7 @@
 ﻿namespace Tourmi.EntityComponentSystem.Ids;
 
 /// <summary>
-/// Represents the type of an identifier, and fits in the <see cref="Identifier.TypesBitMask"/> of the <see cref="Identifier"/>/<see cref="RelationComponentIdentifier"/>
+/// Represents the type of an identifier, and fits in the <see cref="Identifier.TypesBitMask"/> of the <see cref="Identifier"/>/<see cref="RelationIdentifier"/>
 /// </summary>
 [Flags]
 public enum IdentifierTypes : byte
@@ -18,7 +18,7 @@ public enum IdentifierTypes : byte
     IsAutoOverride = 1 << 6,
 
     /// <summary>
-    /// When set, this identifier is a <see cref="RelationComponentIdentifier"/>
+    /// When set, this identifier is a <see cref="RelationIdentifier"/>
     /// </summary>
     Relation = 1 << 7,
 }

@@ -99,7 +99,7 @@ public readonly struct Identifier(ulong id) : IEquatable<Identifier>, IComparabl
     public IdentifierTypes Types { get; }
 
     /// <summary>
-    /// Whether or not this Id is a <see cref="RelationComponentIdentifier"/>
+    /// Whether or not this Id is a <see cref="RelationIdentifier"/>
     /// </summary>
     public bool IsRelationId => Types.HasFlag(IdentifierTypes.Relation);
 
@@ -153,9 +153,9 @@ public readonly struct Identifier(ulong id) : IEquatable<Identifier>, IComparabl
     }
 
     /// <summary>
-    /// Converts this id into a <see cref="RelationComponentIdentifier"/>
+    /// Converts this id into a <see cref="RelationIdentifier"/>
     /// </summary>
-    public RelationComponentIdentifier ToRelationId() => new(this);
+    public RelationIdentifier ToRelationId() => new(this);
 
     /// <inheritdoc/>
     public bool Equals(Identifier other) => Value == other.Value;

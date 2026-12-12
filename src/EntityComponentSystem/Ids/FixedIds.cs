@@ -319,17 +319,17 @@ public static class FixedIds
         /// <summary>
         /// Shorthand for a Relation(OnExtend, Copy) id.
         /// </summary>
-        public static readonly RelationComponentIdentifier OnExtendCopy = Actions.Copy.ToRelationId().WithRelationType(BuiltInRelationType.OnExtend);
+        public static readonly RelationIdentifier OnExtendCopy = BuiltInRelationType.OnExtend.WithTarget(Actions.Copy);
 
         /// <summary>
         /// Shorthand for a Relation(OnExtend, Inherit) id.
         /// </summary>
-        public static readonly RelationComponentIdentifier OnExtendInherit = Actions.Inherit.ToRelationId().WithRelationType(BuiltInRelationType.OnExtend);
+        public static readonly RelationIdentifier OnExtendInherit = BuiltInRelationType.OnExtend.WithTarget(Actions.Inherit);
 
         /// <summary>
         /// Shorthand for a Relation(OnExtend, Ignore) id.
         /// </summary>
-        public static readonly RelationComponentIdentifier OnExtendIgnore = Actions.Ignore.ToRelationId().WithRelationType(BuiltInRelationType.OnExtend);
+        public static readonly RelationIdentifier OnExtendIgnore = BuiltInRelationType.OnExtend.WithTarget(Actions.Ignore);
     }
 
     /// <summary>

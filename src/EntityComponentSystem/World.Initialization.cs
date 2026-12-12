@@ -39,26 +39,26 @@ public sealed partial class World // World.Initialization
                 _relationDefinitionIds[i] = CreateEntityFixedId(FixedIds.Relations.RegionStart + i);
             }
 
-            var component = CreateEntityFixedId(FixedIds.Components.Component);
-            Archetypes.AddComponent(component, component, null);
+            _ = CreateEntityFixedId(FixedIds.Components.Component);
+            Archetypes.AddComponent(FixedIds.Components.Component, FixedIds.Components.Component, null);
 
-            var data = CreateEntityFixedId(FixedIds.Components.DataComponent);
-            Archetypes.AddComponent(data, component, null);
-            Archetypes.AddComponent(data, data, typeof(DataComponent));
-            Archetypes.SetComponent(data, data, new DataComponent(typeof(DataComponent)));
+            _ = CreateEntityFixedId(FixedIds.Components.DataComponent);
+            Archetypes.AddComponent(FixedIds.Components.DataComponent, FixedIds.Components.Component, null);
+            Archetypes.AddComponent(FixedIds.Components.DataComponent, FixedIds.Components.DataComponent, typeof(DataComponent));
+            Archetypes.SetComponent(FixedIds.Components.DataComponent, FixedIds.Components.DataComponent, new DataComponent(typeof(DataComponent)));
 
-            var name = CreateEntityFixedId(FixedIds.Components.Name);
-            Archetypes.AddComponent(name, component, null);
-            Set<DataComponent>(name, data, new(typeof(Name)));
-            Set<Name>(name, name, new(nameof(Name)));
+            _ = CreateEntityFixedId(FixedIds.Components.Name);
+            Archetypes.AddComponent(FixedIds.Components.Name, FixedIds.Components.Component, null);
+            Set(FixedIds.Components.Name, FixedIds.Components.DataComponent, new DataComponent(typeof(Name)));
+            Set(FixedIds.Components.Name, FixedIds.Components.Name, new Name(nameof(Name)));
 
-            Set<Name>(component, name, new(nameof(Component)));
-            Set<Name>(data, name, new(nameof(DataComponent)));
+            Set(FixedIds.Components.Component, FixedIds.Components.Name, new Name(nameof(Component)));
+            Set(FixedIds.Components.DataComponent, FixedIds.Components.Name, new Name(nameof(DataComponent)));
 
-            var relationDefinition = CreateEntityFixedId(FixedIds.Components.RelationDefinition);
-            Add(relationDefinition, FixedIds.Components.Component);
-            Set<Name>(relationDefinition, FixedIds.Components.Name, new(nameof(RelationDefinition)));
-            Set<DataComponent>(relationDefinition, FixedIds.Components.DataComponent, new(typeof(RelationDefinition)));
+            _ = CreateEntityFixedId(FixedIds.Components.RelationDefinition);
+            Add(FixedIds.Components.RelationDefinition, FixedIds.Components.Component);
+            Set(FixedIds.Components.RelationDefinition, FixedIds.Components.Name, new Name(nameof(RelationDefinition)));
+            Set(FixedIds.Components.RelationDefinition, FixedIds.Components.DataComponent, new DataComponent(typeof(RelationDefinition)));
         }
 
         void InitializeRelations()
@@ -72,8 +72,8 @@ public sealed partial class World // World.Initialization
 
                 var relation = _relationDefinitionIds[i];
                 Add(relation, FixedIds.Components.Component);
-                Set<Name>(relation, FixedIds.Components.Name, new(Enum.GetName((BuiltInRelationType)i) ?? $"Relation #{i}"));
-                Set<RelationDefinition>(relation, FixedIds.Components.RelationDefinition, new(i));
+                Set(relation, FixedIds.Components.Name, new Name(Enum.GetName((BuiltInRelationType)i) ?? $"Relation #{i}"));
+                Set(relation, FixedIds.Components.RelationDefinition, new RelationDefinition(i));
             }
         }
 
@@ -92,18 +92,18 @@ public sealed partial class World // World.Initialization
 
         void ConfigureComponents()
         {
-            this.Add<Unique>(FixedIds.Relations.InstanceOf);
-            this.Add<Unique>(FixedIds.Relations.ChildOf);
-            this.Add<Unique>(FixedIds.Events.OnAdd);
-            this.Add<Unique>(FixedIds.Events.OnModified);
-            this.Add<Unique>(FixedIds.Events.OnRemove);
-            this.Add<Unique>(FixedIds.Events.OnExtend);
-            this.Add<Unique>(FixedIds.Events.OnKill);
-            this.Add<Unique>(FixedIds.Events.OnTargetKill);
+            Add(FixedIds.Relations.InstanceOf, FixedIds.Components.Unique);
+            Add(FixedIds.Relations.ChildOf, FixedIds.Components.Unique);
+            Add(FixedIds.Events.OnAdd, FixedIds.Components.Unique);
+            Add(FixedIds.Events.OnModified, FixedIds.Components.Unique);
+            Add(FixedIds.Events.OnRemove, FixedIds.Components.Unique);
+            Add(FixedIds.Events.OnExtend, FixedIds.Components.Unique);
+            Add(FixedIds.Events.OnKill, FixedIds.Components.Unique);
+            Add(FixedIds.Events.OnTargetKill, FixedIds.Components.Unique);
 
-            this.Add<Transitive>(FixedIds.Relations.IsA);
+            Add(FixedIds.Relations.IsA, FixedIds.Components.Transitive);
 
-            this.Add<Reflective>(FixedIds.Relations.IsA);
+            Add(FixedIds.Relations.IsA, FixedIds.Components.Reflective);
 
             Add(FixedIds.Relations.ChildOf, FixedIds.Events.OnExtendIgnore);
             Add(FixedIds.Relations.InstanceOf, FixedIds.Events.OnExtendIgnore);
@@ -119,52 +119,43 @@ public sealed partial class World // World.Initialization
             Add(FixedIds.Components.ExcludedFromQueries, FixedIds.Events.OnExtendIgnore);
             Add(FixedIds.Components.Disabled, FixedIds.Events.OnExtendIgnore);
 
-            var singleton = new Entity(FixedIds.Components.Singleton, this);
-            this.Add<Component>(singleton);
-            this.Set<Name>(singleton, new(nameof(Singleton)));
+            Add(FixedIds.Components.Singleton, FixedIds.Components.Component);
+            Set(FixedIds.Components.Singleton, FixedIds.Components.Name, new Name(nameof(Singleton)));
 
-            var world = new Entity(FixedIds.Entities.World, this);
-            this.Add<Singleton>(world);
-            this.Add(world, world);
-            this.Set<Name>(world, new(nameof(World)));
+            Add(FixedIds.Entities.World, FixedIds.Components.Singleton);
+            Add(FixedIds.Entities.World, FixedIds.Entities.World);
+            Set(FixedIds.Entities.World, FixedIds.Components.Name, new Name(nameof(World)));
 
-            var prefab = new Entity(FixedIds.Components.Prefab, this);
-            Add(prefab, FixedIds.Components.ExcludedFromQueries);
-            this.Add<Relation<OnExtend, Ignore>>(prefab);
+            Add(FixedIds.Components.Prefab, FixedIds.Components.ExcludedFromQueries);
+            Add(FixedIds.Components.Prefab, FixedIds.Events.OnExtendIgnore);
 
-            var disabled = new Entity(FixedIds.Components.Disabled, this);
-            Add(disabled, FixedIds.Components.ExcludedFromQueries);
+            Add(FixedIds.Components.Disabled, FixedIds.Components.ExcludedFromQueries);
         }
 
         void InitializeSystems()
         {
-            var system = new Entity(FixedIds.Components.SystemComponent, this);
-            this.Add<Component>(system);
-            this.Set<DataComponent>(system, new(typeof(SystemComponent)));
-            this.Set<Name>(system, new(nameof(SystemComponent)));
+            Add(FixedIds.Components.SystemComponent, FixedIds.Components.Component);
+            Set(FixedIds.Components.SystemComponent, FixedIds.Components.DataComponent, new DataComponent(typeof(SystemComponent)));
+            Set(FixedIds.Components.SystemComponent, FixedIds.Components.Name, new Name(nameof(SystemComponent)));
 
-            var scheduleComponent = new Entity(FixedIds.Components.Schedule, this);
-            this.Add<Component>(scheduleComponent);
-            this.Set<DataComponent>(scheduleComponent, new(typeof(Schedule)));
-            this.Set<Name>(scheduleComponent, new(nameof(Schedule)));
+            Add(FixedIds.Components.Schedule, FixedIds.Components.Component);
+            Set(FixedIds.Components.Schedule, FixedIds.Components.DataComponent, new DataComponent(typeof(Schedule)));
+            Set(FixedIds.Components.Schedule, FixedIds.Components.Name, new Name(nameof(Schedule)));
 
-            var removeSystem = new Entity(FixedIds.Actions.Remove, this);
-            this.Set<Name>(removeSystem, new("Remove Component action"));
-            this.Set<EventActionSystem>(removeSystem, new((world, eventId, entityId, componentId) =>
+            Set(FixedIds.Actions.Remove, FixedIds.Components.Name, new Name("Remove Component action"));
+            Set(FixedIds.Actions.Remove, FixedIds.Components.EventActionSystem, new EventActionSystem((world, eventId, entityId, componentId) =>
             {
                 world.Remove(entityId, componentId);
             }));
 
-            var killSystem = new Entity(FixedIds.Actions.Kill, this);
-            this.Set<Name>(killSystem, new("Kill action"));
-            this.Set<EventActionSystem>(killSystem, new((world, eventId, entityId, componentId) =>
+            Set(FixedIds.Actions.Kill, FixedIds.Components.Name, new Name("Kill action"));
+            Set(FixedIds.Actions.Kill, FixedIds.Components.EventActionSystem, new EventActionSystem((world, eventId, entityId, componentId) =>
             {
                 world.Kill(entityId);
             }));
 
-            var panicSystem = new Entity(FixedIds.Actions.Panic, this);
-            this.Set<Name>(panicSystem, new("Panic action"));
-            this.Set<EventActionSystem>(panicSystem, new((world, eventId, entityId, componentId) =>
+            Set(FixedIds.Actions.Panic, FixedIds.Components.Name, new Name("Panic action"));
+            Set(FixedIds.Actions.Panic, FixedIds.Components.EventActionSystem, new EventActionSystem((world, eventId, entityId, componentId) =>
             {
                 var eventEntity = new Entity(eventId, world);
                 var entity = new Entity(entityId, world);
@@ -176,8 +167,7 @@ public sealed partial class World // World.Initialization
                     $"panicking due to entity {entity.DisplayName}.");
             }));
 
-            var relationDefinitionComponent = new Entity(FixedIds.Components.RelationDefinition, this);
-            this.Set<EventActionSystem>(relationDefinitionComponent, new((world, eventId, entityId, componentId) =>
+            Set(FixedIds.Components.RelationDefinition, FixedIds.Components.EventActionSystem, new EventActionSystem((world, eventId, entityId, componentId) =>
             {
                 if (eventId != FixedIds.Events.OnAdd)
                 {
@@ -205,11 +195,10 @@ public sealed partial class World // World.Initialization
                 relationDefinition = new(relationType);
                 _relationDefinitionIds[relationDefinition.RelationType] = entityId;
             }));
-            relationDefinitionComponent.AddRelation(BuiltInRelationType.OnAdd, relationDefinitionComponent);
-            relationDefinitionComponent.AddRelation(BuiltInRelationType.OnRemove, relationDefinitionComponent);
+            Add(FixedIds.Components.RelationDefinition, BuiltInRelationType.OnAdd.WithTarget(FixedIds.Components.RelationDefinition));
+            Add(FixedIds.Components.RelationDefinition, BuiltInRelationType.OnRemove.WithTarget(FixedIds.Components.RelationDefinition));
 
-            var singletonComponent = new Entity(FixedIds.Components.Singleton, this);
-            this.Set<EventActionSystem>(singletonComponent, new((world, eventId, entityId, componentId) =>
+            Set(FixedIds.Components.Singleton, FixedIds.Components.EventActionSystem, new EventActionSystem((world, eventId, entityId, componentId) =>
             {
                 var entity = new Entity(entityId, world);
                 if (eventId == FixedIds.Events.OnAdd)
@@ -221,14 +210,13 @@ public sealed partial class World // World.Initialization
                     entity.Remove(entity);
                 }
             }));
-            singletonComponent.AddRelation(BuiltInRelationType.OnAdd, singletonComponent);
-            singletonComponent.AddRelation(BuiltInRelationType.OnRemove, singletonComponent);
+            Add(FixedIds.Components.Singleton, BuiltInRelationType.OnAdd.WithTarget(FixedIds.Components.Singleton));
+            Add(FixedIds.Components.Singleton, BuiltInRelationType.OnRemove.WithTarget(FixedIds.Components.Singleton));
 
-            this.Add<Relation<OnTargetKill, Kill>>(FixedIds.Relations.ChildOf);
-            this.Add<Relation<OnTargetKill, Kill>>(FixedIds.Relations.IsA);
+            Add(FixedIds.Relations.ChildOf, BuiltInRelationType.OnTargetKill.WithTarget(FixedIds.Actions.Kill));
+            Add(FixedIds.Relations.IsA, BuiltInRelationType.OnTargetKill.WithTarget(FixedIds.Actions.Kill));
 
-            var isAComponent = new Entity(FixedIds.Relations.IsA, this);
-            this.Set<EventActionSystem>(isAComponent, new((world, eventId, entityId, componentId) =>
+            Set(FixedIds.Relations.IsA, FixedIds.Components.EventActionSystem, new EventActionSystem((world, eventId, entityId, componentId) =>
             {
                 if (eventId == FixedIds.Events.OnAdd && componentId.IsRelationId)
                 {
@@ -258,8 +246,8 @@ public sealed partial class World // World.Initialization
                     // unsure if we need to notify queries here
                 }
             }));
-            isAComponent.AddRelation(BuiltInRelationType.OnAdd, isAComponent);
-            isAComponent.AddRelation(BuiltInRelationType.OnRemove, isAComponent);
+            Add(FixedIds.Relations.IsA, BuiltInRelationType.OnAdd.WithTarget(FixedIds.Relations.IsA));
+            Add(FixedIds.Relations.IsA, BuiltInRelationType.OnRemove.WithTarget(FixedIds.Relations.IsA));
         }
 
         void InitializeDefaultCachedQueries()
