@@ -20,7 +20,7 @@ public static class EntityRelationExtensions
         /// <summary>
         /// Adds the given <paramref name="relationType"/> with the given <paramref name="targetEntity"/> to the <paramref name="entity"/>.
         /// </summary>
-        public void AddRelation(ushort relationType, Identifier targetEntity) => entity.Actions?.Add(entity.Id, new RelationComponentIdentifier(targetEntity.ShortId, relationType));
+        public void AddRelation(ushort relationType, Identifier targetEntity) => entity.Actions?.Add(entity.Id, new RelationIdentifier(targetEntity.ShortId, relationType));
 
         /// <summary>
         /// Removes the given <typeparamref name="TRelation"/> with the <typeparamref name="TTarget"/> from the <paramref name="entity"/>.
@@ -35,7 +35,7 @@ public static class EntityRelationExtensions
         /// <summary>
         /// Removes the given <paramref name="relationType"/> with the given <paramref name="targetEntity"/> from the <paramref name="entity"/>.
         /// </summary>
-        public void RemoveRelation(ushort relationType, Identifier targetEntity) => entity.Actions?.Remove(entity.Id, new RelationComponentIdentifier(targetEntity.ShortId, relationType));
+        public void RemoveRelation(ushort relationType, Identifier targetEntity) => entity.Actions?.Remove(entity.Id, new RelationIdentifier(targetEntity.ShortId, relationType));
 
         /// <summary>
         /// Returns <see langword="true"/> if the <paramref name="entity"/> has a relation of type <typeparamref name="TRelation"/> with the <typeparamref name="TTarget"/>.
@@ -45,12 +45,12 @@ public static class EntityRelationExtensions
         /// <summary>
         /// Returns <see langword="true"/> if the <paramref name="entity"/> has a relation of type <paramref name="relationType"/> with the <paramref name="targetEntity"/>.
         /// </summary>
-        public bool HasRelation(BuiltInRelationType relationType, Identifier targetEntity) => entity.Actions?.Has(entity, new RelationComponentIdentifier(targetEntity.ShortId, relationType)) ?? false;
+        public bool HasRelation(BuiltInRelationType relationType, Identifier targetEntity) => entity.Actions?.Has(entity, new RelationIdentifier(targetEntity.ShortId, relationType)) ?? false;
 
         /// <summary>
         /// Returns <see langword="true"/> if the <paramref name="entity"/> has a relation of type <paramref name="relationType"/> with the <paramref name="targetEntity"/>.
         /// </summary>
-        public bool HasRelation(ushort relationType, Identifier targetEntity) => entity.Actions?.Has(entity, new RelationComponentIdentifier(targetEntity.ShortId, relationType)) ?? false;
+        public bool HasRelation(ushort relationType, Identifier targetEntity) => entity.Actions?.Has(entity, new RelationIdentifier(targetEntity.ShortId, relationType)) ?? false;
 
         /// <summary>
         /// Returns the Id of the target of the relation of type <typeparamref name="TRelation"/> for the <paramref name="entity"/>, if it has such a relation.

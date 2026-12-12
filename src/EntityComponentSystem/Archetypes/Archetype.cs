@@ -38,7 +38,7 @@ internal partial class Archetype
                 continue;
             }
 
-            var relationId = new RelationComponentIdentifier(component);
+            var relationId = new RelationIdentifier(component);
             hasAnyRelations = true;
 
             var targetWildcard = relationId.WithTarget(FixedIds.Relations.Wildcard);
@@ -48,7 +48,7 @@ internal partial class Archetype
             _ = wildcardRelations.Add(relationTypeWildcard);
         }
 
-        _wildcardRelations = hasAnyRelations ? [new RelationComponentIdentifier(FixedIds.Relations.Wildcard.ShortId, BuiltInRelationType.Wildcard), .. wildcardRelations] : [];
+        _wildcardRelations = hasAnyRelations ? [new RelationIdentifier(FixedIds.Relations.Wildcard.ShortId, BuiltInRelationType.Wildcard), .. wildcardRelations] : [];
     }
 
     internal Archetype(ArchetypeSharedData sharedData)

@@ -7,7 +7,7 @@ namespace Tourmi.EntityComponentSystem.Relations;
 /// </summary>
 /// <param name="id">Id of the entity</param>
 [StructLayout(LayoutKind.Explicit, Size = 8)]
-public readonly struct RelationComponentIdentifier(ulong id) : IEquatable<RelationComponentIdentifier>
+public readonly struct RelationIdentifier(ulong id) : IEquatable<RelationIdentifier>
 {
     /// <summary>
     /// Mask for the <see cref="Target"/> of a component
@@ -50,19 +50,19 @@ public readonly struct RelationComponentIdentifier(ulong id) : IEquatable<Relati
     /// <param name="target">Target of the relationship</param>
     /// <param name="relationType">Type of the relation</param>
     /// <param name="identifierTypes">Type flags for the identifier</param>
-    public RelationComponentIdentifier(uint target, ushort relationType, byte identifierTypes = (byte)IdentifierTypes.Relation)
+    public RelationIdentifier(uint target, ushort relationType, byte identifierTypes = (byte)IdentifierTypes.Relation)
         : this(target | ((ulong)relationType << RelationTypeBitOffset) | ((ulong)(identifierTypes | (byte)IdentifierTypes.Relation) << TypesBitOffset)) { }
 
-    /// <inheritdoc cref="RelationComponentIdentifier(uint, ushort, byte)"/>
-    public RelationComponentIdentifier(uint target, ushort relationType, IdentifierTypes identifierTypes = IdentifierTypes.Relation)
+    /// <inheritdoc cref="RelationIdentifier(uint, ushort, byte)"/>
+    public RelationIdentifier(uint target, ushort relationType, IdentifierTypes identifierTypes = IdentifierTypes.Relation)
         : this(target, relationType, (byte)identifierTypes) { }
 
-    /// <inheritdoc cref="RelationComponentIdentifier(uint, ushort, IdentifierTypes)"/>
-    public RelationComponentIdentifier(uint target, ushort relationType)
+    /// <inheritdoc cref="RelationIdentifier(uint, ushort, IdentifierTypes)"/>
+    public RelationIdentifier(uint target, ushort relationType)
         : this(target, relationType, IdentifierTypes.Relation) { }
 
-    /// <inheritdoc cref="RelationComponentIdentifier(uint, ushort, IdentifierTypes)"/>
-    public RelationComponentIdentifier(uint target, BuiltInRelationType relationType)
+    /// <inheritdoc cref="RelationIdentifier(uint, ushort, IdentifierTypes)"/>
+    public RelationIdentifier(uint target, BuiltInRelationType relationType)
         : this(target, (ushort)relationType, IdentifierTypes.Relation) { }
 
     /// <summary>
@@ -116,49 +116,49 @@ public readonly struct RelationComponentIdentifier(ulong id) : IEquatable<Relati
     /// <summary>
     /// Implicitely converts the identifier to a ulong.
     /// </summary>
-    public static implicit operator ulong(RelationComponentIdentifier identifier) => identifier.Value;
+    public static implicit operator ulong(RelationIdentifier identifier) => identifier.Value;
 
     /// <summary>
     /// Implicitely converts the identifier to an identifier.
     /// </summary>
-    public static implicit operator Identifier(RelationComponentIdentifier identifier) => identifier.Value;
+    public static implicit operator Identifier(RelationIdentifier identifier) => identifier.Value;
 
     /// <summary>
     /// Implicitely converts the ulong to an identifier.
     /// </summary>
-    public static implicit operator RelationComponentIdentifier(ulong id) => new(id);
+    public static implicit operator RelationIdentifier(ulong id) => new(id);
 
     /// <inheritdoc/>
-    public static bool operator ==(RelationComponentIdentifier left, RelationComponentIdentifier right) => left.Equals(right);
+    public static bool operator ==(RelationIdentifier left, RelationIdentifier right) => left.Equals(right);
 
     /// <inheritdoc/>
-    public static bool operator !=(RelationComponentIdentifier left, RelationComponentIdentifier right) => !(left == right);
+    public static bool operator !=(RelationIdentifier left, RelationIdentifier right) => !(left == right);
 
     /// <summary>
     /// Returns this id with <see cref="Target"/> set to the given <paramref name="newTarget"/>.
     /// </summary>
-    public RelationComponentIdentifier WithTarget(uint newTarget) => new(newTarget, RelationType, Types);
+    public RelationIdentifier WithTarget(uint newTarget) => new(newTarget, RelationType, Types);
 
     /// <summary>
     /// Returns this id with <see cref="Target"/> set to the given <paramref name="newTarget"/>.
     /// </summary>
-    public RelationComponentIdentifier WithTarget(Identifier newTarget) => new(newTarget.ShortId, RelationType, Types);
+    public RelationIdentifier WithTarget(Identifier newTarget) => new(newTarget.ShortId, RelationType, Types);
 
     /// <summary>
     /// Returns this id with <see cref="RelationType"/> set to the given <paramref name="newRelationType"/>.
     /// </summary>
-    public RelationComponentIdentifier WithRelationType(BuiltInRelationType newRelationType) => new(Target, (ushort)newRelationType, Types);
+    public RelationIdentifier WithRelationType(BuiltInRelationType newRelationType) => new(Target, (ushort)newRelationType, Types);
 
     /// <summary>
     /// Returns this id with <see cref="RelationType"/> set to the given <paramref name="newRelationType"/>.
     /// </summary>
-    public RelationComponentIdentifier WithRelationType(ushort newRelationType) => new(Target, newRelationType, Types);
+    public RelationIdentifier WithRelationType(ushort newRelationType) => new(Target, newRelationType, Types);
 
     /// <inheritdoc/>
-    public bool Equals(RelationComponentIdentifier other) => Value == other.Value;
+    public bool Equals(RelationIdentifier other) => Value == other.Value;
 
     /// <inheritdoc/>
-    public override bool Equals([NotNullWhen(true)] object? obj) => obj is RelationComponentIdentifier other && other.Value == Value;
+    public override bool Equals([NotNullWhen(true)] object? obj) => obj is RelationIdentifier other && other.Value == Value;
 
     /// <inheritdoc/>
     public override int GetHashCode() => Value.GetHashCode();

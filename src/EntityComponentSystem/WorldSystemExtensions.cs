@@ -35,7 +35,7 @@ public static class WorldSystemExtensions
         {
             var systemEntity = world.CreateEntity();
             systemEntity.Set<SystemComponent>(new(action));
-            systemEntity.Add(new RelationComponentIdentifier(eventId.ShortId, BuiltInRelationType.SubscribedTo));
+            systemEntity.Add(new RelationIdentifier(eventId.ShortId, BuiltInRelationType.SubscribedTo));
 
             return (SystemEntity)systemEntity;
         }
