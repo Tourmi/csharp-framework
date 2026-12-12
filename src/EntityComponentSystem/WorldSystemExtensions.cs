@@ -25,7 +25,7 @@ public static class WorldSystemExtensions
             systemEntity.Set<SystemComponent>(new(action));
             systemEntity.SubscribedTo<TEvent>();
 
-            return (SystemEntity)systemEntity;
+            return new SystemEntity(systemEntity);
         }
 
         /// <summary>
@@ -37,7 +37,7 @@ public static class WorldSystemExtensions
             systemEntity.Set<SystemComponent>(new(action));
             systemEntity.Add(new RelationIdentifier(eventId.ShortId, BuiltInRelationType.SubscribedTo));
 
-            return (SystemEntity)systemEntity;
+            return new SystemEntity(systemEntity);
         }
 
         /// <summary>

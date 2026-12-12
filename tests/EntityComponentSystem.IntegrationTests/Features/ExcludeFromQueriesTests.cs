@@ -188,7 +188,7 @@ internal class ExcludeFromQueriesTests
         var parentComponent = ecs.CreateEntity();
         parentComponent.Add<ExcludedFromQueries>();
         var component = new ComponentEntity(ecs.GetEntityForType<int>(), ecs);
-        component.AsEntity().IsA(parentComponent);
+        component.IsA(parentComponent);
 
         var excludedEntity = ecs.CreateEntity();
         excludedEntity.Set(1);

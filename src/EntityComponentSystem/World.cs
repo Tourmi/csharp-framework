@@ -607,7 +607,7 @@ public sealed partial class World : IEntityActions
     /// <summary>
     /// Returns the entity mapped to the given <paramref name="type"/>.
     /// </summary>
-    public Entity GetEntityForType(Type type)
+    public ComponentEntity GetEntityForType(Type type)
     {
         _ = type.ThrowIfNull();
 
@@ -627,7 +627,7 @@ public sealed partial class World : IEntityActions
                 entityId = new RelationIdentifier(targetId.ShortId, relationType);
                 AttachEntityToType(type, entityId);
 
-                return new Entity(entityId, this);
+                return new ComponentEntity(entityId, this);
             }
 
             entityId = InitializeComponentForType(entityId, type);

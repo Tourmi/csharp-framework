@@ -3,7 +3,7 @@
 namespace Tourmi.EntityComponentSystem.Entities;
 
 /// <summary>
-/// Entity that exists in an ecs <see cref="EntityComponentSystem.World" /> instance.
+/// Entity that exists in an ecs <see cref="World" /> instance.
 /// </summary>
 [DebuggerTypeProxy(typeof(EntityDebugView))]
 [DebuggerDisplay("{DebugView,nq}")]
@@ -42,7 +42,7 @@ public readonly ref struct Entity(Identifier id, IEntityActions? entityActions) 
     public override int GetHashCode() => Id.GetHashCode();
 
     /// <inheritdoc/>
-    public override bool Equals(object? obj) => false;
+    public override bool Equals(object? obj) => false; // ref structs can't be boxed, always false
 
     [DebuggerDisplay("Id = { Id.Value }, IsAlive {IsAlive}, Name = { Name }")]
     internal class EntityDebugView(Entity entity)

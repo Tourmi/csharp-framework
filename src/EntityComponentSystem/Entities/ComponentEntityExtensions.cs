@@ -11,11 +11,6 @@ public static class ComponentEntityExtensions
     extension(ComponentEntity component)
     {
         /// <summary>
-        /// Returns the <paramref name="component"/> as a regular entity.
-        /// </summary>
-        public Entity AsEntity() => component;
-
-        /// <summary>
         /// Adds the on-add <paramref name="action"/> to the <paramref name="component"/>, creating a new entity containing the given <paramref name="action"/> as their <see cref="EventActionSystem"/>.
         /// </summary>
         public ComponentEntity OnAdd(EventActionSystem.EventAction action)
@@ -28,7 +23,7 @@ public static class ComponentEntityExtensions
             var actionSystem = component.Actions.CreateEntity();
             actionSystem.Set<EventActionSystem>(new(action.ThrowIfNull()));
 
-            component.AsEntity().AddRelation(BuiltInRelationType.OnAdd, actionSystem);
+            component.AddRelation(BuiltInRelationType.OnAdd, actionSystem);
 
             return component;
         }
@@ -46,7 +41,7 @@ public static class ComponentEntityExtensions
             var actionSystem = component.Actions.CreateEntity();
             actionSystem.Set<EventActionSystem>(new(action.ThrowIfNull()));
 
-            component.AsEntity().AddRelation(BuiltInRelationType.OnModified, actionSystem);
+            component.AddRelation(BuiltInRelationType.OnModified, actionSystem);
 
             return component;
         }
@@ -64,7 +59,7 @@ public static class ComponentEntityExtensions
             var actionSystem = component.Actions.CreateEntity();
             actionSystem.Set<EventActionSystem>(new(action.ThrowIfNull()));
 
-            component.AsEntity().AddRelation(BuiltInRelationType.OnRemove, actionSystem);
+            component.AddRelation(BuiltInRelationType.OnRemove, actionSystem);
 
             return component;
         }
@@ -79,7 +74,7 @@ public static class ComponentEntityExtensions
                 throw new InvalidOperationException("Cannot set OnExtend action for an invalid entity.");
             }
 
-            component.AsEntity().AddRelation<OnExtend, Inherit>();
+            component.Add(FixedIds.Events.OnExtendInherit);
 
             return component;
         }
@@ -94,7 +89,7 @@ public static class ComponentEntityExtensions
                 throw new InvalidOperationException("Cannot set OnExtend action for an invalid entity.");
             }
 
-            component.AsEntity().AddRelation<OnExtend, Copy>();
+            component.Add(FixedIds.Events.OnExtendCopy);
 
             return component;
         }
@@ -109,7 +104,7 @@ public static class ComponentEntityExtensions
                 throw new InvalidOperationException("Cannot set OnExtend action for an invalid entity.");
             }
 
-            component.AsEntity().AddRelation<OnExtend, Ignore>();
+            component.Add(FixedIds.Events.OnExtendIgnore);
 
             return component;
         }
@@ -128,7 +123,7 @@ public static class ComponentEntityExtensions
                 throw new InvalidOperationException("Cannot add ExcludeFromQueries to an invalid entity.");
             }
 
-            component.AsEntity().Add(FixedIds.Components.ExcludedFromQueries);
+            component.Add(FixedIds.Components.ExcludedFromQueries);
 
             return component;
         }
@@ -147,9 +142,92 @@ public static class ComponentEntityExtensions
                 throw new InvalidOperationException("Cannot remove ExcludeFromQueries from an invalid entity.");
             }
 
-            component.AsEntity().Remove(FixedIds.Components.ExcludedFromQueries);
+            component.Remove(FixedIds.Components.ExcludedFromQueries);
 
             return component;
         }
+    }
+
+    /// <param name="entity">The entity that will be acted on</param>
+    extension(ComponentEntity entity)
+    {
+        /// <summary>
+        /// Adds the component of type <typeparamref name="TComponent"/> to the entity.
+        /// Does nothing if the entity already has the component.
+        /// </summary>
+        public void Add<TComponent>() => entity.Actions?.Add<TComponent>(entity);
+
+        /// <summary>
+        /// Removes the <typeparamref name="TComponent"/> from the entity.
+        /// </summary>
+        public void Remove<TComponent>() => entity.Actions?.Remove<TComponent>(entity);
+
+        /// <summary>
+        /// Returns a readonly copy of the <typeparamref name="TComponent"/> from the entity.
+        /// Will throw if the entity does not contain the <typeparamref name="TComponent"/>.
+        /// </summary>
+        public TComponent? Get<TComponent>() => entity.Actions is null ? default : entity.Actions.Get<TComponent>(entity);
+
+        /// <summary>
+        /// Returns a readonly copy of the <typeparamref name="TComponent"/> with <paramref name="componentId"/> from the <paramref name="entity"/>.
+        /// Will throw if the entity does not contain a component with the given <paramref name="componentId"/>.
+        /// </summary>
+        public TComponent? Get<TComponent>(Identifier componentId) => entity.Actions is null ? default : entity.Actions.Get<TComponent>(entity, componentId);
+
+        /// <summary>
+        /// Returns the <typeparamref name="TComponent"/> from the entity.
+        /// Will throw if the entity does not contain the <typeparamref name="TComponent"/>.
+        /// </summary>
+        public ref TComponent? GetMutable<TComponent>()
+        {
+            if (entity.Actions is null)
+            {
+                EntityInvalidException.ThrowEntityUninitialized(entity);
+            }
+
+            return ref entity.Actions.GetMutable<TComponent>(entity);
+        }
+
+        /// <summary>
+        /// Returns the <typeparamref name="TComponent"/> with <paramref name="componentId"/> from the <paramref name="entity"/>.
+        /// Will throw if the entity does not contain a component with the given <paramref name="componentId"/>.
+        /// </summary>
+        public ref TComponent? GetMutable<TComponent>(Identifier componentId)
+        {
+            if (entity.Actions is null)
+            {
+                EntityInvalidException.ThrowEntityUninitialized(entity);
+            }
+
+            return ref entity.Actions.GetMutable<TComponent>(entity, componentId);
+        }
+
+        /// <summary>
+        /// Returns <see langword="true"/> if the entity contains the given component.
+        /// </summary>
+        public bool Has<TComponent>() => entity.Actions?.Has<TComponent>(entity) ?? false;
+
+        /// <summary>
+        /// Sets the <paramref name="value"/> of the component represented by the same given type for the entity, adding it if the entity did not contain it.
+        /// </summary>
+        public void Set<TValue>(TValue value) => entity.Actions?.Set(entity, value);
+
+        /// <summary>
+        /// Sets the <paramref name="value"/> of the component represented by the type <typeparamref name="TComponent"/> for the entity, adding it if the entity did not contain it.
+        /// </summary>
+        public void Set<TComponent, TValue>(TValue value)
+        {
+            if (entity.Actions is null)
+            {
+                return;
+            }
+
+            entity.Set(entity.Actions.GetEntityForType<TComponent>().Id, value);
+        }
+
+        /// <summary>
+        /// Sets the <paramref name="value"/> of the component with <paramref name="componentId"/> for the entity, adding it if the entity did not contain it.
+        /// </summary>
+        public void Set<TValue>(Identifier componentId, TValue value) => entity.Actions?.Set(entity, componentId, value);
     }
 }

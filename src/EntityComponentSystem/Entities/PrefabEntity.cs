@@ -29,9 +29,4 @@ public readonly ref struct PrefabEntity(Identifier id, IEntityActions? entityAct
     /// Returns the non-hinted entity implicitely
     /// </summary>
     public static implicit operator Entity(PrefabEntity entity) => new(entity.Id, entity.Actions);
-
-    /// <summary>
-    /// Explicitely casts the entity to a prefab entity.
-    /// </summary>
-    public static explicit operator PrefabEntity(Entity entity) => new(entity);
 }

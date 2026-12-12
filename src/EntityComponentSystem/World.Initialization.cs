@@ -174,7 +174,7 @@ public sealed partial class World // World.Initialization
                     return;
                 }
 
-                ref var relationDefinition = ref world.GetMutable<RelationDefinition>(entityId);
+                ref var relationDefinition = ref world.GetMutable<RelationDefinition>(entityId, FixedIds.Components.RelationDefinition);
 
                 var relationType = relationDefinition.RelationType;
                 while (relationType == 0)
