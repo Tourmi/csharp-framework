@@ -53,14 +53,14 @@ public sealed partial class World : IEntityActions
         [typeof(Inherit)] = FixedIds.Actions.Inherit,
         [typeof(Ignore)] = FixedIds.Actions.Ignore,
 
-        [typeof(Parameter1)] = FixedIds.Special.Parameter1,
-        [typeof(Parameter2)] = FixedIds.Special.Parameter2,
-        [typeof(Parameter3)] = FixedIds.Special.Parameter3,
-        [typeof(Parameter4)] = FixedIds.Special.Parameter4,
-        [typeof(Parameter5)] = FixedIds.Special.Parameter5,
-        [typeof(Parameter6)] = FixedIds.Special.Parameter6,
-        [typeof(Parameter7)] = FixedIds.Special.Parameter7,
-        [typeof(Parameter8)] = FixedIds.Special.Parameter8,
+        [typeof(Parameter1)] = FixedIds.Queries.Parameter1,
+        [typeof(Parameter2)] = FixedIds.Queries.Parameter2,
+        [typeof(Parameter3)] = FixedIds.Queries.Parameter3,
+        [typeof(Parameter4)] = FixedIds.Queries.Parameter4,
+        [typeof(Parameter5)] = FixedIds.Queries.Parameter5,
+        [typeof(Parameter6)] = FixedIds.Queries.Parameter6,
+        [typeof(Parameter7)] = FixedIds.Queries.Parameter7,
+        [typeof(Parameter8)] = FixedIds.Queries.Parameter8,
     };
     private readonly LazyPagedArray<Identifier> _relationDefinitionIds = new(pageSizePowerOf2: 10);
     private readonly Dictionary<Type, Query> _queryParamsToQuery = [];
@@ -920,6 +920,8 @@ public sealed partial class World : IEntityActions
         {
             RecursiveOnModified(action, this, entity, component);
         }
+
+        return;
 
         static void RecursiveOnModified(EventActionSystem.EventAction action, World world, Identifier entity, Identifier component)
         {

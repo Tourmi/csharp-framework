@@ -54,27 +54,27 @@ public static class EntityRelationExtensions
         /// <summary>
         /// The entity is a <paramref name="baseEntity"/>.
         /// </summary>
-        public void IsA(Identifier baseEntity) => entity.AddRelation(BuiltInRelationType.IsA, baseEntity);
+        public void AddIsA(Identifier baseEntity) => entity.AddRelation(BuiltInRelationType.IsA, baseEntity);
 
         /// <summary>
         /// The entity depends on the given <paramref name="dependency"/>.
         /// </summary>
-        public void DependsOn(Identifier dependency) => entity.AddRelation(BuiltInRelationType.DependsOn, dependency);
+        public void AddDependsOn(Identifier dependency) => entity.AddRelation(BuiltInRelationType.DependsOn, dependency);
 
         /// <summary>
         /// The entity is a child of <paramref name="parent"/>
         /// </summary>
-        public void ChildOf(Identifier parent) => entity.AddRelation(BuiltInRelationType.ChildOf, parent);
+        public void AddChildOf(Identifier parent) => entity.AddRelation(BuiltInRelationType.ChildOf, parent);
 
         /// <summary>
         /// The entity is an instance of the given <paramref name="baseEntity"/>
         /// </summary>
-        public void InstanceOf(Identifier baseEntity) => entity.AddRelation(BuiltInRelationType.InstanceOf, baseEntity);
+        public void AddInstanceOf(Identifier baseEntity) => entity.AddRelation(BuiltInRelationType.InstanceOf, baseEntity);
 
         /// <summary>
         /// The entity is subscribed to the <paramref name="target"/>
         /// </summary>
-        public void SubscribedTo(Identifier target) => entity.AddRelation(BuiltInRelationType.SubscribedTo, target);
+        public void AddSubscribedTo(Identifier target) => entity.AddRelation(BuiltInRelationType.SubscribedTo, target);
     }
 
     /// <param name="entity">The entity that will be acted on</param>
@@ -104,26 +104,26 @@ public static class EntityRelationExtensions
         /// <summary>
         /// The entity is a <typeparamref name="TTarget"/>.
         /// </summary>
-        public void IsA<TTarget>() => entity.AddRelation<IsA, TTarget>();
+        public void AddIsA<TTarget>() => entity.AddRelation<IsA, TTarget>();
 
         /// <summary>
         /// The entity depends on <typeparamref name="TTarget"/>
         /// </summary>
-        public void DependsOn<TTarget>() => entity.AddRelation<DependsOn, TTarget>();
+        public void AddDependsOn<TTarget>() => entity.AddRelation<DependsOn, TTarget>();
 
         /// <summary>
         /// The entity is a child of <typeparamref name="TTarget"/>
         /// </summary>
-        public void ChildOf<TTarget>() => entity.AddRelation<ChildOf, TTarget>();
+        public void AddChildOf<TTarget>() => entity.AddRelation<ChildOf, TTarget>();
 
         /// <summary>
         /// The entity is an instance of <typeparamref name="TTarget"/>
         /// </summary>
-        public void InstanceOf<TTarget>() => entity.AddRelation<InstanceOf, TTarget>();
+        public void AddInstanceOf<TTarget>() => entity.AddRelation<InstanceOf, TTarget>();
 
         /// <summary>
         /// The entity is subscribed to <typeparamref name="TTarget"/>
         /// </summary>
-        public void SubscribedTo<TTarget>() => entity.AddRelation<SubscribedTo, TTarget>();
+        public void AddSubscribedTo<TTarget>() => entity.AddRelation<SubscribedTo, TTarget>();
     }
 }

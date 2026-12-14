@@ -21,7 +21,7 @@ public static class ComponentEntityExtensions
             }
 
             var actionSystem = component.Actions.CreateEntity();
-            actionSystem.Set<EventActionSystem>(new(action.ThrowIfNull()));
+            actionSystem.Set(new EventActionSystem(action.ThrowIfNull()));
 
             component.AddRelation(BuiltInRelationType.OnAdd, actionSystem);
 
@@ -39,7 +39,7 @@ public static class ComponentEntityExtensions
             }
 
             var actionSystem = component.Actions.CreateEntity();
-            actionSystem.Set<EventActionSystem>(new(action.ThrowIfNull()));
+            actionSystem.Set(new EventActionSystem(action.ThrowIfNull()));
 
             component.AddRelation(BuiltInRelationType.OnModified, actionSystem);
 
@@ -57,7 +57,7 @@ public static class ComponentEntityExtensions
             }
 
             var actionSystem = component.Actions.CreateEntity();
-            actionSystem.Set<EventActionSystem>(new(action.ThrowIfNull()));
+            actionSystem.Set(new EventActionSystem(action.ThrowIfNull()));
 
             component.AddRelation(BuiltInRelationType.OnRemove, actionSystem);
 
@@ -208,11 +208,6 @@ public static class ComponentEntityExtensions
         public bool Has<TComponent>() => entity.Actions?.Has<TComponent>(entity) ?? false;
 
         /// <summary>
-        /// Sets the <paramref name="value"/> of the component represented by the same given type for the entity, adding it if the entity did not contain it.
-        /// </summary>
-        public void Set<TValue>(TValue value) => entity.Actions?.Set(entity, value);
-
-        /// <summary>
         /// Sets the <paramref name="value"/> of the component represented by the type <typeparamref name="TComponent"/> for the entity, adding it if the entity did not contain it.
         /// </summary>
         public void Set<TComponent, TValue>(TValue value)
@@ -224,10 +219,5 @@ public static class ComponentEntityExtensions
 
             entity.Set(entity.Actions.GetEntityForType<TComponent>().Id, value);
         }
-
-        /// <summary>
-        /// Sets the <paramref name="value"/> of the component with <paramref name="componentId"/> for the entity, adding it if the entity did not contain it.
-        /// </summary>
-        public void Set<TValue>(Identifier componentId, TValue value) => entity.Actions?.Set(entity, componentId, value);
     }
 }

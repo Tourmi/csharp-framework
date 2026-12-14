@@ -22,8 +22,8 @@ public static class WorldSystemExtensions
         public SystemEntity CreateEventSystem<TEvent>(Action action)
         {
             var systemEntity = world.CreateEntity();
-            systemEntity.Set<SystemComponent>(new(action));
-            systemEntity.SubscribedTo<TEvent>();
+            systemEntity.Set(new SystemComponent(action));
+            systemEntity.AddSubscribedTo<TEvent>();
 
             return new SystemEntity(systemEntity);
         }
@@ -34,7 +34,7 @@ public static class WorldSystemExtensions
         public SystemEntity CreateEventSystem(Identifier eventId, Action action)
         {
             var systemEntity = world.CreateEntity();
-            systemEntity.Set<SystemComponent>(new(action));
+            systemEntity.Set(new SystemComponent(action));
             systemEntity.Add(new RelationIdentifier(eventId.ShortId, BuiltInRelationType.SubscribedTo));
 
             return new SystemEntity(systemEntity);

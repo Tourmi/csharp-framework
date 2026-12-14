@@ -98,17 +98,17 @@ internal sealed class TestScenesGame : Game
 
         var fogTransparency = 0.5f;
         var fog1 = CreateRect(_fogTexture.ThrowIfNull(), new(default, InternalResolution), new Color(Color.White, fogTransparency));
-        fog1.Set<Fog>(new() { MinWrapAround = new(-256), Wind = new Vector2(-11f, 0f) });
+        fog1.Set(new Fog() { MinWrapAround = new(-256), Wind = new Vector2(-11f, 0f) });
         var fog2 = CreateRect(_fogTexture.ThrowIfNull(), new(default, InternalResolution), new Color(Color.White, fogTransparency));
-        fog2.Set<Fog>(new() { MinWrapAround = new(-256), Position = new Vector2(64, 64), Wind = new Vector2(7f, 0) });
+        fog2.Set(new Fog() { MinWrapAround = new(-256), Position = new Vector2(64, 64), Wind = new Vector2(7f, 0) });
         var fog3 = CreateRect(_fogTexture.ThrowIfNull(), new(default, InternalResolution), new Color(Color.White, fogTransparency));
-        fog3.Set<Fog>(new() { MinWrapAround = new(-256), Position = new Vector2(128, 128), Wind = new Vector2(13f, 0) });
+        fog3.Set(new Fog() { MinWrapAround = new(-256), Position = new Vector2(128, 128), Wind = new Vector2(13f, 0) });
         var fog4 = CreateRect(_fogTexture.ThrowIfNull(), new(default, InternalResolution), new Color(Color.White, fogTransparency));
-        fog4.Set<Fog>(new() { MinWrapAround = new(-256), Position = new Vector2(192, 192), Wind = new Vector2(-17f, 0) });
+        fog4.Set(new Fog() { MinWrapAround = new(-256), Position = new Vector2(192, 192), Wind = new Vector2(-17f, 0) });
 
         var every30TickSchedule = _ecs.CreateEntity("Every30TickSchedule");
-        every30TickSchedule.Set<Schedule>(new(TimeSpan.Zero, 30));
-        every30TickSchedule.SubscribedTo<EcsEvents.Tick>();
+        every30TickSchedule.Set(new Schedule(TimeSpan.Zero, 30));
+        every30TickSchedule.AddSubscribedTo<EcsEvents.Tick>();
 
         _ = _ecs.CreateEventSystem(every30TickSchedule, _frameTimeTracker.Refresh);
 
@@ -305,8 +305,8 @@ internal sealed class TestScenesGame : Game
     private Entity CreateRect(Texture2D texture, Rectangle rect, Color color)
     {
         var entity = _ecs.CreateEntity();
-        entity.Set<Position>(new(0, 0));
-        entity.Set<Sprite>(new()
+        entity.Set(new Position(0, 0));
+        entity.Set(new Sprite()
         {
             Texture = texture,
             DestinationRectangle = rect,
