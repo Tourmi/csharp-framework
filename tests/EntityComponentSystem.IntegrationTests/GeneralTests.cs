@@ -72,13 +72,13 @@ internal class GeneralTests
         var ecs = World.Create();
 
         var entity = ecs.CreateEntity();
-        entity.Set<Name>(new("SomeName"));
+        entity.Set(new Name("SomeName"));
         ref var nameRef = ref entity.GetMutable<Name>();
         nameRef = new Name("NewName");
 
         Assert.That(entity.Get<Name>().Value, Is.EqualTo("NewName"));
 
-        entity.Set<Position>(new(1, 2));
+        entity.Set(new Position(1, 2));
         ref var position = ref entity.GetMutable<Position>();
         position.X = 5;
         position.Y = 6;
@@ -94,7 +94,7 @@ internal class GeneralTests
         var parent = ecs.CreateEntity();
         var child = ecs.CreateEntity();
         var relationId = new RelationIdentifier(parent.Id.ShortId, BuiltInRelationType.ChildOf);
-        child.ChildOf(parent);
+        child.AddChildOf(parent);
 
         Assert.That(child.Has(relationId));
 
@@ -127,7 +127,7 @@ internal class GeneralTests
         var ecs = World.Create();
 
         var entity = ecs.CreateEntity();
-        entity.DependsOn<Position>();
+        entity.AddDependsOn<Position>();
 
         var expectedId = new RelationIdentifier(ecs.GetEntityForType<Position>().Id.ShortId, BuiltInRelationType.DependsOn);
 
@@ -168,10 +168,10 @@ internal class GeneralTests
 
         var entity1 = ecs.CreateEntity();
         var entity2 = ecs.CreateEntity();
-        entity2.Set<Name>(new("SomeName2"));
+        entity2.Set(new Name("SomeName2"));
         var entity3 = ecs.CreateEntity();
-        entity3.Set<Name>(new("SomeName3"));
-        entity3.Set<Position>(new(1, 2));
+        entity3.Set(new Name("SomeName3"));
+        entity3.Set(new Position(1, 2));
 
         var entityIds = query.GetEntityIds().ToArray();
 
@@ -189,10 +189,10 @@ internal class GeneralTests
 
         var entity1 = ecs.CreateEntity();
         var entity2 = ecs.CreateEntity();
-        entity2.Set<Name>(new("SomeName2"));
+        entity2.Set(new Name("SomeName2"));
         var entity3 = ecs.CreateEntity();
-        entity3.Set<Name>(new("SomeName3"));
-        entity3.Set<Position>(new(1, 2));
+        entity3.Set(new Name("SomeName3"));
+        entity3.Set(new Position(1, 2));
 
         var entityIds = query.GetEntityIds().ToArray();
 
@@ -207,23 +207,23 @@ internal class GeneralTests
         var ecs = World.Create();
 
         var entity1 = ecs.CreateEntity();
-        entity1.Set<Name>(new("SomeName1"));
-        entity1.Set<Position>(new(1, 1));
-        entity1.Set<Speed>(new(10, 20));
+        entity1.Set(new Name("SomeName1"));
+        entity1.Set(new Position(1, 1));
+        entity1.Set(new Speed(10, 20));
 
         var entity2 = ecs.CreateEntity();
-        entity2.Set<Name>(new("SomeName2"));
-        entity2.Set<Position>(new(2, 2));
-        entity2.Set<Speed>(new(10, 20));
+        entity2.Set(new Name("SomeName2"));
+        entity2.Set(new Position(2, 2));
+        entity2.Set(new Speed(10, 20));
 
         var entity3 = ecs.CreateEntity();
-        entity3.Set<Name>(new("WrongName"));
-        entity3.Set<Position>(new(3, 3));
-        entity3.Set<Speed>(new(10, 20));
+        entity3.Set(new Name("WrongName"));
+        entity3.Set(new Position(3, 3));
+        entity3.Set(new Speed(10, 20));
 
         var entity4 = ecs.CreateEntity();
-        entity4.Set<Name>(new("SomeName4"));
-        entity4.Set<Position>(new(4, 4));
+        entity4.Set(new Name("SomeName4"));
+        entity4.Set(new Position(4, 4));
 
         using var query = Query.FromQueryParam<ParamGroup<Identifier, RefReadonly<Name>, Ref<Position>, Optional<Speed>>>(ecs);
 
@@ -332,19 +332,19 @@ internal class GeneralTests
         });
 
         var someEntity1 = ecs.CreateEntity();
-        someEntity1.Set<Name>(new("SomeName1"));
-        someEntity1.Set<Position>(new(1, 1));
-        someEntity1.Set<Speed>(new(1, 1));
+        someEntity1.Set(new Name("SomeName1"));
+        someEntity1.Set(new Position(1, 1));
+        someEntity1.Set(new Speed(1, 1));
 
         var someEntity2 = ecs.CreateEntity();
-        someEntity2.Set<Name>(new("SomeName2"));
-        someEntity2.Set<Position>(new(2, 2));
-        someEntity2.Set<Speed>(new(2, 2));
+        someEntity2.Set(new Name("SomeName2"));
+        someEntity2.Set(new Position(2, 2));
+        someEntity2.Set(new Speed(2, 2));
 
         var someEntity3 = ecs.CreateEntity();
-        someEntity3.Set<Name>(new("WrongName"));
-        someEntity3.Set<Position>(new(3, 3));
-        someEntity3.Set<Speed>(new(3, 3));
+        someEntity3.Set(new Name("WrongName"));
+        someEntity3.Set(new Position(3, 3));
+        someEntity3.Set(new Speed(3, 3));
 
         ecs.Tick();
 
@@ -390,22 +390,22 @@ internal class GeneralTests
         });
 
         var someEntity1 = ecs.CreateEntity();
-        someEntity1.Set<Name>(new("SomeName1"));
-        someEntity1.Set<Position>(new(1, 1));
-        someEntity1.Set<Speed>(new(1, 1));
-        someEntity1.Set<int>(1);
+        someEntity1.Set(new Name("SomeName1"));
+        someEntity1.Set(new Position(1, 1));
+        someEntity1.Set(new Speed(1, 1));
+        someEntity1.Set(1);
 
         var someEntity2 = ecs.CreateEntity();
-        someEntity2.Set<Name>(new("SomeName2"));
-        someEntity2.Set<Position>(new(2, 2));
-        someEntity2.Set<Speed>(new(2, 2));
-        someEntity2.Set<int>(2);
+        someEntity2.Set(new Name("SomeName2"));
+        someEntity2.Set(new Position(2, 2));
+        someEntity2.Set(new Speed(2, 2));
+        someEntity2.Set(2);
 
         var someEntity3 = ecs.CreateEntity();
-        someEntity3.Set<Name>(new("SomeName3"));
-        someEntity3.Set<Position>(new(3, 3));
-        someEntity3.Set<Speed>(new(3, 3));
-        someEntity3.Set<int>(3);
+        someEntity3.Set(new Name("SomeName3"));
+        someEntity3.Set(new Position(3, 3));
+        someEntity3.Set(new Speed(3, 3));
+        someEntity3.Set(3);
 
         ecs.Tick();
 
@@ -444,10 +444,10 @@ internal class GeneralTests
 
         var child = ecs.CreateEntity();
         var parent = ecs.CreateEntity();
-        child.ChildOf(parent);
+        child.AddChildOf(parent);
 
         var grandParent = ecs.CreateEntity();
-        parent.ChildOf(grandParent);
+        parent.AddChildOf(grandParent);
 
         Assert.That(grandParent.IsAlive);
         Assert.That(parent.IsAlive);
@@ -498,12 +498,12 @@ internal class GeneralTests
 
         var child = ecs.CreateEntity();
         var oldParent = ecs.CreateEntity();
-        child.ChildOf(oldParent);
+        child.AddChildOf(oldParent);
 
         Assert.That(child.HasRelation(BuiltInRelationType.ChildOf, oldParent));
 
         var newParent = ecs.CreateEntity();
-        child.ChildOf(newParent);
+        child.AddChildOf(newParent);
 
         Assert.That(child.HasRelation(BuiltInRelationType.ChildOf, newParent));
         Assert.That(child.HasRelation(BuiltInRelationType.ChildOf, oldParent), Is.False);

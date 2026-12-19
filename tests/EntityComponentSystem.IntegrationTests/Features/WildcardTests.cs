@@ -9,18 +9,18 @@ internal class WildcardTests
         var ecs = World.Create();
 
         var someEntity1 = ecs.CreateEntity();
-        someEntity1.Set<Name>(new("SomeName1"));
+        someEntity1.Set(new Name("SomeName1"));
 
         var someEntity2 = ecs.CreateEntity();
-        someEntity2.Set<Name>(new("SomeName2"));
+        someEntity2.Set(new Name("SomeName2"));
         someEntity2.AddRelation(BuiltInRelationType.ChildOf, someEntity1);
 
         var someEntity3 = ecs.CreateEntity();
-        someEntity3.Set<Name>(new("SomeName3"));
+        someEntity3.Set(new Name("SomeName3"));
         someEntity3.AddRelation(BuiltInRelationType.DependsOn, someEntity1);
 
         var someEntity4 = ecs.CreateEntity();
-        someEntity4.Set<Name>(new("SomeName4"));
+        someEntity4.Set(new Name("SomeName4"));
         someEntity4.AddRelation(BuiltInRelationType.ChildOf, someEntity2);
 
         using var query = Query.FromQueryParam<ParamGroup<Relation<ChildOf, Wildcard>, Without<Relation<ChildOf, Parameter1>>>>(ecs, someEntity2);
@@ -38,18 +38,18 @@ internal class WildcardTests
         var ecs = World.Create();
 
         var someEntity1 = ecs.CreateEntity();
-        someEntity1.Set<Name>(new("SomeName1"));
+        someEntity1.Set(new Name("SomeName1"));
 
         var someEntity2 = ecs.CreateEntity();
-        someEntity2.Set<Name>(new("SomeName2"));
+        someEntity2.Set(new Name("SomeName2"));
         someEntity2.AddRelation(BuiltInRelationType.ChildOf, someEntity1);
 
         var someEntity3 = ecs.CreateEntity();
-        someEntity3.Set<Name>(new("SomeName3"));
+        someEntity3.Set(new Name("SomeName3"));
         someEntity3.AddRelation(BuiltInRelationType.DependsOn, someEntity1);
 
         var someEntity4 = ecs.CreateEntity();
-        someEntity4.Set<Name>(new("SomeName4"));
+        someEntity4.Set(new Name("SomeName4"));
         someEntity4.AddRelation(BuiltInRelationType.ChildOf, someEntity2);
 
         using var query = Query.FromQueryParam<ParamGroup<Relation<Wildcard, Parameter1>, Without<Relation<DependsOn, Wildcard>>>>(ecs, someEntity1);
@@ -67,18 +67,18 @@ internal class WildcardTests
         var ecs = World.Create();
 
         var someEntity1 = ecs.CreateEntity();
-        someEntity1.Set<Name>(new("SomeName1"));
+        someEntity1.Set(new Name("SomeName1"));
 
         var someEntity2 = ecs.CreateEntity();
-        someEntity2.Set<Name>(new("SomeName2"));
+        someEntity2.Set(new Name("SomeName2"));
         someEntity2.AddRelation(BuiltInRelationType.ChildOf, someEntity1);
 
         var someEntity3 = ecs.CreateEntity();
-        someEntity3.Set<Name>(new("SomeName3"));
+        someEntity3.Set(new Name("SomeName3"));
         someEntity3.AddRelation(BuiltInRelationType.DependsOn, someEntity1);
 
         var someEntity4 = ecs.CreateEntity();
-        someEntity4.Set<Name>(new("SomeName4"));
+        someEntity4.Set(new Name("SomeName4"));
         someEntity4.AddRelation(BuiltInRelationType.ChildOf, someEntity2);
 
         using var query = Query.FromQueryParam<ParamGroup<Relation<Wildcard, Wildcard>, Without<Relation<DependsOn, Wildcard>>, Without<Relation<Wildcard, Parameter1>>>>(ecs, someEntity2);
@@ -96,22 +96,22 @@ internal class WildcardTests
         var ecs = World.Create();
 
         var someEntity1 = ecs.CreateEntity();
-        someEntity1.Set<Name>(new("SomeName1"));
-        someEntity1.Set<Position>(new(1, 1));
+        someEntity1.Set(new Name("SomeName1"));
+        someEntity1.Set(new Position(1, 1));
 
         var someEntity2 = ecs.CreateEntity();
-        someEntity2.Set<Name>(new("SomeName2"));
-        someEntity2.Set<Position>(new(1, 1));
+        someEntity2.Set(new Name("SomeName2"));
+        someEntity2.Set(new Position(1, 1));
         someEntity2.AddRelation(BuiltInRelationType.ChildOf, someEntity1);
 
         var someEntity3 = ecs.CreateEntity();
-        someEntity3.Set<Name>(new("SomeName3"));
-        someEntity3.Set<Position>(new(1, 1));
+        someEntity3.Set(new Name("SomeName3"));
+        someEntity3.Set(new Position(1, 1));
         someEntity3.AddRelation(BuiltInRelationType.DependsOn, someEntity1);
 
         var someEntity4 = ecs.CreateEntity();
-        someEntity4.Set<Name>(new("SomeName4"));
-        someEntity4.Set<Position>(new(1, 1));
+        someEntity4.Set(new Name("SomeName4"));
+        someEntity4.Set(new Position(1, 1));
         someEntity4.AddRelation<ChildOf, Speed>();
 
         _ = ecs.AddSystem((ParamGroup<Ref<Position>, With<Relation<Wildcard, Wildcard>>, Without<Relation<DependsOn, Wildcard>>, Without<Relation<Wildcard, Speed>>> p) =>
@@ -133,7 +133,7 @@ internal class WildcardTests
         var ecs = World.Create();
 
         var someEntity1 = ecs.CreateEntity();
-        someEntity1.ChildOf<Speed>();
+        someEntity1.AddChildOf<Speed>();
 
         Assert.That(someEntity1.HasRelation<ChildOf, Speed>());
         Assert.That(someEntity1.HasRelation<ChildOf, Wildcard>());
@@ -147,7 +147,7 @@ internal class WildcardTests
         var ecs = World.Create();
 
         var someEntity1 = ecs.CreateEntity();
-        someEntity1.ChildOf<Wildcard>();
+        someEntity1.AddChildOf<Wildcard>();
         someEntity1.AddRelation<Wildcard, Speed>();
 
         Assert.That(someEntity1.HasRelation<ChildOf, Wildcard>(), Is.False);

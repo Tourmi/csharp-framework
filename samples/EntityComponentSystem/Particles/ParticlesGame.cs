@@ -72,12 +72,12 @@ internal sealed class ParticlesGame : Game
             entity.Add<BouncingParticle>();
             entity.Add<DrawableParticle>();
             var maxOpacity = MathF.Min(1f, 4f / MathF.Sqrt(ParticleCount));
-            entity.Set<Color>(new(new(0.1f + random.NextSingle() * 0.8f, 0.1f + random.NextSingle() * 0.8f, 0.1f + random.NextSingle() * 0.8f, maxOpacity + maxOpacity * i / ParticleCount)));
-            entity.Set<Position>(new(new(random.NextSingle() * Bounds.Width, random.NextSingle() * Bounds.Height)));
-            entity.Set<Speed>(new(new((random.NextSingle() * 2 - 1) * MaximumSpeed, (random.NextSingle() * 2 - 1) * MaximumSpeed)));
+            entity.Set(new Color(new(0.1f + random.NextSingle() * 0.8f, 0.1f + random.NextSingle() * 0.8f, 0.1f + random.NextSingle() * 0.8f, maxOpacity + maxOpacity * i / ParticleCount)));
+            entity.Set(new Position(new(random.NextSingle() * Bounds.Width, random.NextSingle() * Bounds.Height)));
+            entity.Set(new Speed(new((random.NextSingle() * 2 - 1) * MaximumSpeed, (random.NextSingle() * 2 - 1) * MaximumSpeed)));
             var size = 5 + (1 - ((float)i / ParticleCount)) * (1 - MathF.Sqrt(random.NextSingle())) * 250;
-            entity.Set<Size>(new(size, size));
-            entity.Set<OpacityMultiplier>(new(1));
+            entity.Set(new Size(size, size));
+            entity.Set(new OpacityMultiplier(1));
         }
 
         _ = _ecs.CreateEventSystem<EcsEvents.PreTick>(() =>
@@ -87,8 +87,8 @@ internal sealed class ParticlesGame : Game
         });
 
         var every30TickSchedule = _ecs.CreateEntity("Every30TickSchedule");
-        every30TickSchedule.Set<Schedule>(new(TimeSpan.Zero, 30));
-        every30TickSchedule.SubscribedTo<EcsEvents.Tick>();
+        every30TickSchedule.Set(new Schedule(TimeSpan.Zero, 30));
+        every30TickSchedule.AddSubscribedTo<EcsEvents.Tick>();
 
         _ = _ecs.CreateEventSystem(every30TickSchedule, () =>
         {

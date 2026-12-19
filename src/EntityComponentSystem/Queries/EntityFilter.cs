@@ -130,9 +130,9 @@ public sealed class EntityFilter
 
     private bool TryParametrizeId(Identifier id, out Identifier parametrizedId)
     {
-        if (id >= FixedIds.Special.Parameter1 && id <= FixedIds.Special.Parameter8)
+        if (id >= FixedIds.Queries.Parameter1 && id <= FixedIds.Queries.Parameter8)
         {
-            parametrizedId = _parameters[id.ShortId - FixedIds.Special.Parameter1.ShortId];
+            parametrizedId = _parameters[id.ShortId - FixedIds.Queries.Parameter1.ShortId];
             return true;
         }
 

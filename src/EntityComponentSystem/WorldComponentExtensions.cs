@@ -17,7 +17,7 @@ public static class WorldComponentExtensions
 
             if (name is not null && name.Length > 0)
             {
-                entity.Set<Name>(new(name));
+                entity.Set(new Name(name));
             }
 
             return new ComponentEntity(entity);
@@ -30,11 +30,11 @@ public static class WorldComponentExtensions
         {
             var entity = world.ThrowIfNull().CreateEntity();
             entity.Add<Component>();
-            entity.Set<DataComponent>(new(typeof(T)));
+            entity.Set(new DataComponent(typeof(T)));
 
             if (name is not null && name.Length > 0)
             {
-                entity.Set<Name>(new(name));
+                entity.Set(new Name(name));
             }
 
             return new ComponentEntity(entity);

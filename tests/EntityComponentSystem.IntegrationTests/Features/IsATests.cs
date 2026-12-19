@@ -14,10 +14,10 @@ internal class IsATests
         ecs.Set(superSuperEntity, component, 1);
 
         var superEntity = ecs.CreateEntity();
-        superEntity.IsA(superSuperEntity);
+        superEntity.AddIsA(superSuperEntity);
 
         var entity = ecs.CreateEntity();
-        entity.IsA(superEntity);
+        entity.AddIsA(superEntity);
 
         Assert.That(entity.Has(component));
         Assert.That(entity.Owns(component), Is.False);
@@ -50,10 +50,10 @@ internal class IsATests
         ecs.Set(superSuperEntity, component, 1);
 
         var superEntity = ecs.CreateEntity();
-        superEntity.IsA(superSuperEntity);
+        superEntity.AddIsA(superSuperEntity);
 
         var entity = ecs.CreateEntity();
-        entity.IsA(superEntity);
+        entity.AddIsA(superEntity);
 
         Assert.That(entity.Owns(component));
         Assert.That(ecs.Get<int>(entity, component), Is.EqualTo(1));
@@ -83,10 +83,10 @@ internal class IsATests
         ecs.Set(superSuperEntity, component, 1);
 
         var superEntity = ecs.CreateEntity();
-        superEntity.IsA(superSuperEntity);
+        superEntity.AddIsA(superSuperEntity);
 
         var entity = ecs.CreateEntity();
-        entity.IsA(superEntity);
+        entity.AddIsA(superEntity);
 
         Assert.That(entity.Owns(component));
         Assert.That(ecs.Get<int>(entity, component), Is.EqualTo(1));
@@ -116,10 +116,10 @@ internal class IsATests
         ecs.Set(superSuperEntity, component, 1);
 
         var superEntity = ecs.CreateEntity();
-        superEntity.IsA(superSuperEntity);
+        superEntity.AddIsA(superSuperEntity);
 
         var entity = ecs.CreateEntity();
-        entity.IsA(superEntity);
+        entity.AddIsA(superEntity);
 
         Assert.That(entity.Has(component), Is.False);
 
@@ -145,11 +145,11 @@ internal class IsATests
         var superSuperEntityId = superSuperEntity.Id;
 
         var superEntity = ecs.CreateEntity("Super Entity");
-        superEntity.IsA(superSuperEntity);
+        superEntity.AddIsA(superSuperEntity);
         var superEntityId = superEntity.Id;
 
         var entity = ecs.CreateEntity("Entity");
-        entity.IsA(superEntity);
+        entity.AddIsA(superEntity);
         var entityId = entity.Id;
 
         var wasSuperEntityProcessed = false;
@@ -187,11 +187,11 @@ internal class IsATests
         var superSuperEntityId = superSuperEntity.Id;
 
         var superEntity = ecs.CreateEntity("Super Entity");
-        superEntity.IsA(superSuperEntity);
+        superEntity.AddIsA(superSuperEntity);
         var superEntityId = superEntity.Id;
 
         var entity = ecs.CreateEntity("Entity");
-        entity.IsA(superEntity);
+        entity.AddIsA(superEntity);
         var entityId = entity.Id;
 
         var wasSuperSuperEntityProcessed = false;

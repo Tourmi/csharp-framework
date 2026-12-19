@@ -34,11 +34,6 @@ public readonly ref struct ComponentEntity(Identifier id, IEntityActions? world)
     /// </summary>
     public static implicit operator Entity(ComponentEntity entity) => new(entity.Id, entity.Actions);
 
-    /// <summary>
-    /// Explicitely casts the entity to a component entity.
-    /// </summary>
-    public static explicit operator ComponentEntity(Entity entity) => new(entity.Id, entity.Actions);
-
     [DebuggerDisplay("Id = { Id.Value }, Name = { Name }, DataType = { DataType }")]
     internal class ComponentDebugView(ComponentEntity entity)
     {

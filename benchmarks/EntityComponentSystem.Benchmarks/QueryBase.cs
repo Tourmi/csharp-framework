@@ -50,7 +50,7 @@ public abstract class QueryBase
         {
             var entity = _ecs.CreateEntity();
             entity.Add<Component>();
-            entity.Set<Name>(new($"Additional Component {i}"));
+            entity.Set(new Name($"Additional Component {i}"));
             additionalComponents[i] = entity;
         }
 
@@ -74,13 +74,13 @@ public abstract class QueryBase
             // Half of entities have a position
             if (random.NextSingle() > 0.5)
             {
-                entity.Set<Position>(new(random.Next(-1000, 1000), random.Next(-1000, 1000)));
+                entity.Set(new Position(random.Next(-1000, 1000), random.Next(-1000, 1000)));
             }
 
             // Half of entities have a speed
             if (random.NextSingle() > 0.5)
             {
-                entity.Set<Speed>(new(random.Next(-1000, 1000), random.Next(-1000, 1000)));
+                entity.Set(new Speed(random.Next(-1000, 1000), random.Next(-1000, 1000)));
             }
         }
 

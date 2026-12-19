@@ -29,9 +29,4 @@ public readonly ref struct SystemEntity(Identifier id, IEntityActions? entityAct
     /// Returns the non-hinted entity implicitely
     /// </summary>
     public static implicit operator Entity(SystemEntity entity) => new(entity.Id, entity.Actions);
-
-    /// <summary>
-    /// Explicitely casts the entity to a system entity.
-    /// </summary>
-    public static explicit operator SystemEntity(Entity entity) => new(entity);
 }
